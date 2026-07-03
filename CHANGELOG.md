@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0-dev
+
+### Planned
+- Improve performance with ExifTool stay-open mode.
+- Reduce repeated ExifTool process startups.
+- Preserve existing behaviour.
+
 ## 2.1.0 - 2026-07-03
 
 ### Added

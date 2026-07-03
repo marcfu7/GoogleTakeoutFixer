@@ -1,6 +1,19 @@
 # Changelog
 
-## 2.1.0-dev
+## 2.1.0 - 2026-07-03
+
+### Added
+- Health Check mode
+- Idempotent processing
+- Fake WEBP detection
+- Improved duplicate matching
+- Detailed logging
+- Progress display
+
+### Changed
+- Refactored project into modules.
+- Improved repository structure.
+- Added Git version control.
 
 - Refactored the project into separate modules.
 - Preserved existing behaviour.

@@ -1,4 +1,4 @@
-Google Takeout Fixer v2.1.0-dev
+Google Takeout Fixer v2.0.0-dev
 ====================================
 Takeout folder: D:\Takeout\Google Photos
 ExifTool: D:\Takeout\ExifTool\exiftool.exe
@@ -214,7 +214,7 @@ ALREADY CORRECT: D:\Takeout\Google Photos\Photos from 2024\f0d695402bee329f5408c
 ALREADY CORRECT: D:\Takeout\Google Photos\Photos from 2024\f2393a030e8944a40aa7e543a3bd1dbf.mp4
 ALREADY CORRECT: D:\Takeout\Google Photos\Photos from 2024\f4d2db5dff92534180baf740970f9e6a.mp4
 ALREADY CORRECT: D:\Takeout\Google Photos\Photos from 2024\fa088ecae869ceead73e28f3cbb4697d.mp4
-ALREADY CORRECT: D:\Takeout\Google Photos\Photos from 2024\fa4ca752b202b4acf43676fd8309cd30(1).mp4
+UPDATED: D:\Takeout\Google Photos\Photos from 2024\fa4ca752b202b4acf43676fd8309cd30(1).mp4
 ALREADY CORRECT: D:\Takeout\Google Photos\Photos from 2024\fa4ca752b202b4acf43676fd8309cd30.mp4
 ALREADY CORRECT: D:\Takeout\Google Photos\Photos from 2024\faeb6a5f9bf9b7880946b6090925b8e9.webp
 ALREADY CORRECT: D:\Takeout\Google Photos\Photos from 2024\fb545ebadd961547894501306fac8475.webp
@@ -3031,10 +3031,10 @@ SKIPPED KNOWN NON-MEDIA JSON: D:\Takeout\Google Photos\remember-list.json
 
 DONE
 ====
-Updated: 0
-Already correct: 3020
+Updated: 1
+Already correct: 3019
 Renamed fake JPG/PNG to WEBP: 0
 Missing media: 0
 Skipped JSON: 2
 Failed: 0
-Elapsed seconds: 823.0
+Elapsed seconds: 944.9

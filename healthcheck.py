@@ -2,7 +2,12 @@ import json
 
 from config import EXIFTOOL, KNOWN_NON_MEDIA_JSON, TAKEOUT, VERSION
 from matcher import find_media
-from utils import get_google_date, is_google_media_json, scan_json_files
+from progress import show_health_progress
+from utils import (
+    get_google_date,
+    is_google_media_json,
+    scan_json_files,
+)
 
 
 def health_check():
@@ -15,17 +20,20 @@ def health_check():
     no_date = 0
     read_errors = 0
 
-    print(f"Google Takeout Fixer v{VERSION}")
-    print("=" * 36)
-    print()
-    print("Mode: Health Check")
-    print()
-    print(f"Takeout folder: {TAKEOUT}")
-    print(f"ExifTool:       {EXIFTOOL}")
-    print(f"JSON files:     {len(json_files)}")
-    print()
+    for checked, json_path in enumerate(json_files, start=1):
 
-    for json_path in json_files:
+        show_health_progress(
+            checked,
+            len(json_files),
+            matched,
+            skipped,
+            missing,
+            fake_webp,
+            read_errors,
+            no_date,
+            json_path.name,
+        )
+
         if json_path.name.lower() in KNOWN_NON_MEDIA_JSON:
             skipped += 1
             continue
@@ -42,12 +50,17 @@ def health_check():
             continue
 
         date = get_google_date(data)
+
         if not date:
             no_date += 1
             skipped += 1
             continue
 
-        media, would_rename = find_media(json_path, data, dry_run=True)
+        media, would_rename = find_media(
+            json_path,
+            data,
+            dry_run=True,
+        )
 
         if not media:
             missing += 1
@@ -58,6 +71,7 @@ def health_check():
         if would_rename:
             fake_webp += 1
 
+    print()
     print("Health Check Results")
     print("--------------------")
     print(f"Matched media:       {matched}")

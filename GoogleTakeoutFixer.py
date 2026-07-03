@@ -328,9 +328,9 @@ def process_files():
     processed = 0
 
     logs_dir = Path("logs")
-logs_dir.mkdir(exist_ok=True)
+    logs_dir.mkdir(exist_ok=True)
 
-log_path = logs_dir / f"TakeoutFix_v{VERSION.replace('.', '_').replace('-', '_')}_log.txt"
+    log_path = logs_dir / f"TakeoutFix_v{VERSION.replace('.', '_').replace('-', '_')}_log.txt"
     start_time = time.time()
 
     with log_path.open("w", encoding="utf-8") as log:

@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 from datetime import datetime, timezone
 
-VERSION = "2.0.0-dev"
+VERSION = "2.1.0-dev"
 
 TAKEOUT = Path(r"D:\Takeout\Google Photos")
 EXIFTOOL = Path(r"D:\Takeout\ExifTool\exiftool.exe")

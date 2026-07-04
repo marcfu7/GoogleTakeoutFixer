@@ -1,41 +1,113 @@
+import subprocess
+from types import SimpleNamespace
+
 from config import EXIFTOOL
-from utils import exiftool_with_retry, remove_exiftool_temp, rename_fake_webp
+from utils import remove_exiftool_temp, rename_fake_webp
 
 
 class ExifToolSession:
-    def read_all_times(self, media):
-        args = [
-            str(EXIFTOOL),
-            "-a",
-            "-G1",
-            "-time:all",
-            str(media),
-        ]
+    def __init__(self):
+        self.process = None
 
-        return exiftool_with_retry(args)
+    def start(self):
+        if self.process:
+            return
+
+        self.process = subprocess.Popen(
+            [
+                str(EXIFTOOL),
+                "-stay_open",
+                "True",
+                "-@",
+                "-",
+            ],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+
+    def execute(self, args):
+        self.start()
+
+        for arg in args:
+            self.process.stdin.write(f"{arg}\n")
+
+        self.process.stdin.write("-execute\n")
+        self.process.stdin.flush()
+
+        output_lines = []
+
+        while True:
+            line = self.process.stdout.readline()
+
+            if line.strip() == "{ready}":
+                break
+
+            output_lines.append(line)
+
+        output = "".join(output_lines)
+
+        return SimpleNamespace(
+            returncode=0,
+            stdout=output,
+            stderr="",
+        )
+
+    def read_all_times(self, media):
+        return self.execute(
+            [
+                "-a",
+                "-G1",
+                "-time:all",
+                str(media),
+            ]
+        )
 
     def write_dates(self, media, date):
         media, _ = rename_fake_webp(media)
         remove_exiftool_temp(media)
 
-        args = [
-            str(EXIFTOOL),
-            f"-DateTimeOriginal={date}",
-            f"-CreateDate={date}",
-            f"-ModifyDate={date}",
-            f"-QuickTime:CreateDate={date}",
-            f"-QuickTime:ModifyDate={date}",
-            f"-MediaCreateDate={date}",
-            f"-MediaModifyDate={date}",
-            f"-TrackCreateDate={date}",
-            f"-TrackModifyDate={date}",
-            f"-FileModifyDate={date}",
-            f"-FileCreateDate={date}",
-            "-overwrite_original",
-            str(media),
-        ]
+        return self.execute(
+            [
+                f"-DateTimeOriginal={date}",
+                f"-CreateDate={date}",
+                f"-ModifyDate={date}",
+                f"-QuickTime:CreateDate={date}",
+                f"-QuickTime:ModifyDate={date}",
+                f"-MediaCreateDate={date}",
+                f"-MediaModifyDate={date}",
+                f"-TrackCreateDate={date}",
+                f"-TrackModifyDate={date}",
+                f"-FileModifyDate={date}",
+                f"-FileCreateDate={date}",
+                "-overwrite_original",
+                str(media),
+            ]
+        )
 
-        return exiftool_with_retry(args)
+    def close(self):
+        if not self.process:
+            return
+
+        try:
+            self.process.stdin.write("-stay_open\n")
+            self.process.stdin.write("False\n")
+            self.process.stdin.flush()
+            self.process.communicate(timeout=10)
+        except Exception:
+            self.process.kill()
+        finally:
+            self.process = None
+
+    def __enter__(self):
+        self.start()
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.close()
 
 
 def already_correct(media, date, session=None):
@@ -58,5 +130,13 @@ def write_dates(media, date, session=None):
     session = session or ExifToolSession()
 
     result = session.write_dates(media, date)
+    output = f"{result.stdout}\n{result.stderr}".lower()
 
-    return result.returncode == 0, result.stderr.strip()
+    failed = (
+        "error" in output
+        or "0 image files updated" in output
+        or "0 files updated" in output
+        or "weren't updated" in output
+    )
+
+    return not failed, output.strip()

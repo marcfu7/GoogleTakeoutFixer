@@ -7,7 +7,7 @@ from config import EXIFTOOL, KNOWN_NON_MEDIA_JSON, TAKEOUT
 from healthcheck import health_check
 from logger import create_log_file
 from matcher import find_media
-from metadata import already_correct, write_dates
+from metadata import ExifToolSession, already_correct, write_dates
 from progress import show_progress
 from utils import get_google_date, is_google_media_json, scan_json_files
 
@@ -35,10 +35,20 @@ def process_files():
     log_path, log = create_log_file(total, TAKEOUT, EXIFTOOL)
     start_time = time.time()
 
-    with log:
+    with log, ExifToolSession() as exiftool_session:
         for json_path in json_files:
             processed += 1
-            show_progress(processed, total, updated, already, skipped, missing, failed, json_path.name)
+
+            show_progress(
+                processed,
+                total,
+                updated,
+                already,
+                skipped,
+                missing,
+                failed,
+                json_path.name,
+            )
 
             if json_path.name.lower() in KNOWN_NON_MEDIA_JSON:
                 skipped += 1
@@ -58,6 +68,7 @@ def process_files():
                 continue
 
             date = get_google_date(data)
+
             if not date:
                 skipped += 1
                 log.write(f"SKIPPED NO DATE: {json_path}\n\n")
@@ -74,12 +85,12 @@ def process_files():
                 renamed += 1
                 log.write(f"RENAMED FAKE WEBP: {media}\n\n")
 
-            if already_correct(media, date):
+            if already_correct(media, date, exiftool_session):
                 already += 1
                 log.write(f"ALREADY CORRECT: {media}\n")
                 continue
 
-            ok, err = write_dates(media, date)
+            ok, err = write_dates(media, date, exiftool_session)
 
             if ok:
                 updated += 1
@@ -87,8 +98,10 @@ def process_files():
             else:
                 failed += 1
                 log.write(f"FAILED: {media}\n")
+
                 if err:
                     log.write(f"Reason: {err}\n")
+
                 log.write("\n")
 
         elapsed = time.time() - start_time
@@ -103,7 +116,16 @@ def process_files():
         log.write(f"Failed: {failed}\n")
         log.write(f"Elapsed seconds: {elapsed:.1f}\n")
 
-    show_progress(processed, total, updated, already, skipped, missing, failed, "Complete")
+    show_progress(
+        processed,
+        total,
+        updated,
+        already,
+        skipped,
+        missing,
+        failed,
+        "Complete",
+    )
 
     print()
     print("DONE")
@@ -118,8 +140,15 @@ def process_files():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Google Takeout media timestamp fixer")
-    parser.add_argument("--check", action="store_true", help="Run health check only. No files will be modified.")
+    parser = argparse.ArgumentParser(
+        description="Google Takeout media timestamp fixer"
+    )
+
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Run health check only. No files will be modified.",
+    )
 
     args = parser.parse_args()
 

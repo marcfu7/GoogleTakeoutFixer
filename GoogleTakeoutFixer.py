@@ -112,7 +112,16 @@ def process_files(resume=False):
                 already += 1
                 log.write(f"ALREADY CORRECT: {media}\n")
                 if display_processed == total or display_processed % RESUME_SAVE_INTERVAL == 0:
-                    save_resume_state(json_path)
+                    save_resume_state(
+                        json_path,
+                        updated,
+                        already,
+                        skipped,
+                        missing,
+                        failed,
+                        renamed,
+                        previous_elapsed + (time.time() - start_time),
+                    )
 
                 continue
 
@@ -123,7 +132,16 @@ def process_files(resume=False):
                 log.write(f"UPDATED: {media}\n")
                 
                 if display_processed == total or display_processed % RESUME_SAVE_INTERVAL == 0:
-                    save_resume_state(json_path)
+                    save_resume_state(
+                        json_path,
+                        updated,
+                        already,
+                        skipped,
+                        missing,
+                        failed,
+                        renamed,
+                        previous_elapsed + (time.time() - start_time),
+                    )
             else:
                 failed += 1
                 log.write(f"FAILED: {media}\n")

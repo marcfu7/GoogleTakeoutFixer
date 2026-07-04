@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.6.0-dev
+
+## Unreleased
+
+### Added
+- Added Analyze Mode foundation via `--analyze`.
+- Added `analyzer.py` module.
+- Added media and JSON counting in Analyze Mode.
+- Added Analyze Mode progress display.
+- Added album metadata, remember-list, and unknown JSON detection.
+- Added migration readiness status to Analyze Mode.
+
+### Changed
+- Refactored Analyze Mode scanning into helper functions.
+
 ## 2.3.0
 
 ### Added

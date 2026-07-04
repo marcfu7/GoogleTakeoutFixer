@@ -13,6 +13,11 @@ class AnalysisResult:
     albums: int = 0
     remember_lists: int = 0
     unknown_json: int = 0
+    unknown_files: list = None
+
+    def __post_init__(self):
+        if self.unknown_files is None:
+            self.unknown_files = []
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
@@ -30,7 +35,12 @@ def show_analyze_progress(current, total, filename):
     )
 
 
-def process_json(path, result):
+def add_unknown_json(path, root, result):
+    result.unknown_json += 1
+    result.unknown_files.append(path.relative_to(root))
+
+
+def process_json(path, root, result):
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
 
@@ -42,13 +52,13 @@ def process_json(path, result):
             elif path.name.lower() == "remember-list.json":
                 result.remember_lists += 1
             else:
-                result.unknown_json += 1
+                add_unknown_json(path, root, result)
 
     except Exception:
-        result.unknown_json += 1
+        add_unknown_json(path, root, result)
 
 
-def scan_files(files, result):
+def scan_files(root, files, result):
     total = len(files)
 
     for index, path in enumerate(files, start=1):
@@ -64,7 +74,7 @@ def scan_files(files, result):
             result.videos += 1
 
         elif suffix == ".json":
-            process_json(path, result)
+            process_json(path, root, result)
 
 
 def print_summary(root, result):
@@ -86,6 +96,15 @@ def print_summary(root, result):
     print(f"Albums: {result.albums}")
     print(f"Remember lists: {result.remember_lists}")
     print(f"Unknown JSON: {result.unknown_json}")
+
+    if result.unknown_files:
+        print()
+        print("Unknown files")
+        print("-------------")
+
+        for path in result.unknown_files:
+            print(path)
+
     print()
     print("Status")
     print("------")
@@ -102,5 +121,5 @@ def run_analyze(root_path):
 
     files = [path for path in root.rglob("*") if path.is_file()]
 
-    scan_files(files, result)
+    scan_files(root, files, result)
     print_summary(root, result)

@@ -1,7 +1,18 @@
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 from utils import is_google_media_json
+
+
+@dataclass
+class AnalysisResult:
+    photos: int = 0
+    videos: int = 0
+    media_json: int = 0
+    albums: int = 0
+    remember_lists: int = 0
+    unknown_json: int = 0
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
@@ -21,13 +32,7 @@ def show_analyze_progress(current, total, filename):
 
 def run_analyze(root_path):
     root = Path(root_path)
-
-    photo_count = 0
-    video_count = 0
-    media_json_count = 0
-    album_json_count = 0
-    remember_list_count = 0
-    unknown_json_count = 0
+    result = AnalysisResult()
 
     files = [path for path in root.rglob("*") if path.is_file()]
     total = len(files)
@@ -39,27 +44,27 @@ def run_analyze(root_path):
         suffix = path.suffix.lower()
 
         if suffix in PHOTO_EXTENSIONS:
-            photo_count += 1
+            result.photos += 1
 
         elif suffix in VIDEO_EXTENSIONS:
-            video_count += 1
+            result.videos += 1
 
         elif suffix == ".json":
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))
 
                 if is_google_media_json(data):
-                    media_json_count += 1
+                    result.media_json += 1
                 else:
                     if path.name.lower() == "metadata.json":
-                        album_json_count += 1
+                        result.albums += 1
                     elif path.name.lower() == "remember-list.json":
-                        remember_list_count += 1
+                        result.remember_lists += 1
                     else:
-                        unknown_json_count += 1
+                        result.unknown_json += 1
 
             except Exception:
-                unknown_json_count_json_count += 1
+                result.unknown_json += 1
 
     print()
     print()
@@ -70,12 +75,12 @@ def run_analyze(root_path):
     print()
     print("Media")
     print("-----")
-    print(f"Photos: {photo_count}")
-    print(f"Videos: {video_count}")
+    print(f"Photos: {result.photos}")
+    print(f"Videos: {result.videos}")
     print()
     print("Metadata")
     print("--------")
-    print(f"Media JSON: {media_json_count}")
-    print(f"Albums: {album_json_count}")
-    print(f"Remember lists: {remember_list_count}")
-    print(f"Unknown JSON: {unknown_json_count}")
+    print(f"Media JSON: {result.media_json}")
+    print(f"Albums: {result.albums}")
+    print(f"Remember lists: {result.remember_lists}")
+    print(f"Unknown JSON: {result.unknown_json}")

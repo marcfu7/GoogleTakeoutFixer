@@ -9,6 +9,7 @@ from logger import create_log_file
 from matcher import find_media
 from metadata import ExifToolSession, already_correct, write_dates
 from progress import show_progress
+from resume import clear_resume_state, save_resume_state
 from utils import get_google_date, is_google_media_json, scan_json_files
 
 

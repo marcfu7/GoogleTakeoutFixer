@@ -14,11 +14,27 @@ def load_resume_state():
         return None
 
 
-def save_resume_state(last_completed_file):
+def save_resume_state(
+    last_completed_file,
+    updated,
+    already,
+    skipped,
+    missing,
+    failed,
+    renamed,
+    elapsed,
+):
     RESUME_FILE.parent.mkdir(exist_ok=True)
 
     state = {
         "last_completed_file": str(last_completed_file),
+        "updated": updated,
+        "already": already,
+        "skipped": skipped,
+        "missing": missing,
+        "failed": failed,
+        "renamed": renamed,
+        "session_elapsed": elapsed,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
 

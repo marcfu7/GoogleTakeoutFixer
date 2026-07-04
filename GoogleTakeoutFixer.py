@@ -39,12 +39,18 @@ def process_files(resume=False):
     start_index = find_resume_start_index(json_files, resume_state)
     total = len(json_files)
 
-    updated = 0
-    already = 0
-    skipped = 0
-    missing = 0
-    failed = 0
-    renamed = 0
+    updated = resume_state.get("updated", 0) if resume_state else 0
+    already = resume_state.get("already", 0) if resume_state else 0
+    skipped = resume_state.get("skipped", 0) if resume_state else 0
+    missing = resume_state.get("missing", 0) if resume_state else 0
+    failed = resume_state.get("failed", 0) if resume_state else 0
+    renamed = resume_state.get("renamed", 0) if resume_state else 0
+
+    previous_elapsed = (
+        resume_state.get("session_elapsed", 0.0)
+        if resume_state
+        else 0.0
+    )
     processed = 0
 
     log_path, log = create_log_file(total, TAKEOUT, EXIFTOOL)
@@ -127,7 +133,7 @@ def process_files(resume=False):
 
                 log.write("\n")
 
-        elapsed = time.time() - start_time
+        elapsed = previous_elapsed + (time.time() - start_time)
 
         minutes = int(elapsed // 60)
         seconds = elapsed % 60

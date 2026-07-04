@@ -173,11 +173,20 @@ def main():
         action="store_true",
         help="Run health check only. No files will be modified.",
     )
+    parser.add_argument(
+    "--resume",
+    action="store_true",
+    help="Resume processing from the last completed file.",
+)
 
     args = parser.parse_args()
 
     if args.check:
         health_check()
+    elif args.resume:
+        print("Resume Mode")
+        print("===========")
+        process_files(resume=True)
     else:
         process_files()
 

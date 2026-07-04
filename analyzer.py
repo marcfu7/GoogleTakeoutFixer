@@ -30,11 +30,25 @@ def show_analyze_progress(current, total, filename):
     )
 
 
-def run_analyze(root_path):
-    root = Path(root_path)
-    result = AnalysisResult()
+def process_json(path, result):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
 
-    files = [path for path in root.rglob("*") if path.is_file()]
+        if is_google_media_json(data):
+            result.media_json += 1
+        else:
+            if path.name.lower() == "metadata.json":
+                result.albums += 1
+            elif path.name.lower() == "remember-list.json":
+                result.remember_lists += 1
+            else:
+                result.unknown_json += 1
+
+    except Exception:
+        result.unknown_json += 1
+
+
+def scan_files(files, result):
     total = len(files)
 
     for index, path in enumerate(files, start=1):
@@ -50,22 +64,10 @@ def run_analyze(root_path):
             result.videos += 1
 
         elif suffix == ".json":
-            try:
-                data = json.loads(path.read_text(encoding="utf-8"))
+            process_json(path, result)
 
-                if is_google_media_json(data):
-                    result.media_json += 1
-                else:
-                    if path.name.lower() == "metadata.json":
-                        result.albums += 1
-                    elif path.name.lower() == "remember-list.json":
-                        result.remember_lists += 1
-                    else:
-                        result.unknown_json += 1
 
-            except Exception:
-                result.unknown_json += 1
-
+def print_summary(root, result):
     print()
     print()
     print("Google Photos Takeout Analysis")
@@ -92,3 +94,13 @@ def run_analyze(root_path):
         print("Ready for migration")
     else:
         print("Needs review")
+
+
+def run_analyze(root_path):
+    root = Path(root_path)
+    result = AnalysisResult()
+
+    files = [path for path in root.rglob("*") if path.is_file()]
+
+    scan_files(files, result)
+    print_summary(root, result)

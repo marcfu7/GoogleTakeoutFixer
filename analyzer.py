@@ -25,7 +25,9 @@ def run_analyze(root_path):
     photo_count = 0
     video_count = 0
     media_json_count = 0
-    other_json_count = 0
+    album_json_count = 0
+    remember_list_count = 0
+    unknown_json_count = 0
 
     files = [path for path in root.rglob("*") if path.is_file()]
     total = len(files)
@@ -49,10 +51,15 @@ def run_analyze(root_path):
                 if is_google_media_json(data):
                     media_json_count += 1
                 else:
-                    other_json_count += 1
+                    if path.name.lower() == "metadata.json":
+                        album_json_count += 1
+                    elif path.name.lower() == "remember-list.json":
+                        remember_list_count += 1
+                    else:
+                        unknown_json_count += 1
 
             except Exception:
-                other_json_count += 1
+                unknown_json_count_json_count += 1
 
     print()
     print()
@@ -69,4 +76,6 @@ def run_analyze(root_path):
     print("Metadata")
     print("--------")
     print(f"Media JSON: {media_json_count}")
-    print(f"Other JSON: {other_json_count}")
+    print(f"Albums: {album_json_count}")
+    print(f"Remember lists: {remember_list_count}")
+    print(f"Unknown JSON: {unknown_json_count}")

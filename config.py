@@ -1,6 +1,6 @@
 from pathlib import Path
 
-VERSION = "2.4.0-dev"
+VERSION = "2.4.0"
 
 TAKEOUT = Path(r"D:\Takeout\Google Photos")
 EXIFTOOL = Path(r"D:\Takeout\ExifTool\exiftool.exe")

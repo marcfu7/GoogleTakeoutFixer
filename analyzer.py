@@ -1,4 +1,6 @@
 from pathlib import Path
+from utils import is_google_media_json
+import json
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
@@ -10,7 +12,8 @@ def run_analyze(root_path):
 
     photo_count = 0
     video_count = 0
-    json_count = 0
+    media_json_count = 0
+    other_json_count = 0
 
     for path in root.rglob("*"):
         if not path.is_file():
@@ -23,7 +26,16 @@ def run_analyze(root_path):
         elif suffix in VIDEO_EXTENSIONS:
             video_count += 1
         elif suffix == ".json":
-            json_count += 1
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+
+                if is_google_media_json(data):
+                    media_json_count += 1
+                else:
+                    other_json_count += 1
+
+            except Exception:
+                other_json_count += 1
 
     print("Google Photos Takeout Analysis")
     print("==============================")
@@ -35,6 +47,7 @@ def run_analyze(root_path):
     print(f"Photos: {photo_count}")
     print(f"Videos: {video_count}")
     print()
-    print("JSON")
-    print("----")
-    print(f"JSON files: {json_count}")
+    print("Metadata")
+    print("--------")
+    print(f"Media JSON: {media_json_count}")
+    print(f"Other JSON: {other_json_count}")

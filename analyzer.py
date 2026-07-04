@@ -84,3 +84,11 @@ def run_analyze(root_path):
     print(f"Albums: {result.albums}")
     print(f"Remember lists: {result.remember_lists}")
     print(f"Unknown JSON: {result.unknown_json}")
+    print()
+    print("Status")
+    print("------")
+
+    if result.unknown_json == 0:
+        print("Ready for migration")
+    else:
+        print("Needs review")

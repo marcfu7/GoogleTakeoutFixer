@@ -31,3 +31,19 @@ def save_resume_state(last_completed_file):
 def clear_resume_state():
     if RESUME_FILE.exists():
         RESUME_FILE.unlink()
+
+
+def find_resume_start_index(json_files, resume_state):
+    if not resume_state:
+        return 0
+
+    last_completed_file = resume_state.get("last_completed_file")
+
+    if not last_completed_file:
+        return 0
+
+    for index, json_path in enumerate(json_files):
+        if str(json_path) == last_completed_file:
+            return index + 1
+
+    return 0

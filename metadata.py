@@ -93,12 +93,19 @@ class ExifToolSession:
             return
 
         try:
-            self.process.stdin.write("-stay_open\n")
-            self.process.stdin.write("False\n")
-            self.process.stdin.flush()
-            self.process.communicate(timeout=10)
+            if self.process.stdin and not self.process.stdin.closed:
+                self.process.stdin.write("-stay_open\n")
+                self.process.stdin.write("False\n")
+                self.process.stdin.flush()
+
+            self.process.wait(timeout=10)
+
         except Exception:
-            self.process.kill()
+            try:
+                self.process.kill()
+            except Exception:
+                pass
+
         finally:
             self.process = None
 

@@ -222,15 +222,22 @@ def main():
         help="Run health check only. No files will be modified.",
     )
     parser.add_argument(
-    "--resume",
-    action="store_true",
-    help="Resume processing from the last completed file.",
-)
+        "--resume",
+        action="store_true",
+        help="Resume processing from the last completed file.",
+    )
+    parser.add_argument(
+        "--analyze",
+        action="store_true",
+        help="Analyze the Takeout structure without modifying files.",
+    )
+
 
     args = parser.parse_args()
 
     if args.check:
         health_check()
+
     elif args.resume:
         resume_state = load_resume_state()
 
@@ -242,6 +249,13 @@ def main():
             print()
 
         process_files(resume=True)
+
+    elif args.analyze:
+        print("Analyze Mode")
+        print("============")
+        print()
+        print("Not implemented yet.")
+
     else:
         process_files()
 

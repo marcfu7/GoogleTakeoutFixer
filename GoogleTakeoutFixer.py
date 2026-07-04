@@ -2,6 +2,7 @@ import argparse
 import json
 import sys
 import time
+from pathlib import Path
 
 from config import (
     EXIFTOOL,
@@ -207,8 +208,15 @@ def main():
     if args.check:
         health_check()
     elif args.resume:
+        resume_state = load_resume_state()
+
         print("Resume Mode")
         print("===========")
+
+        if resume_state:
+            print(f"Resuming after: {Path(resume_state['last_completed_file']).name}")
+            print()
+
         process_files(resume=True)
     else:
         process_files()

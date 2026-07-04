@@ -24,6 +24,9 @@ PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
 VIDEO_EXTENSIONS = {".mp4", ".mov"}
 
 
+def print_stat(label, value):
+    print(f"{label:.<22}{value:,}")
+
 def show_analyze_progress(current, total, filename):
     percent = (current / total) * 100 if total else 100
 
@@ -87,15 +90,15 @@ def print_summary(root, result):
     print()
     print("Media")
     print("-----")
-    print(f"Photos: {result.photos}")
-    print(f"Videos: {result.videos}")
+    print_stat("Photos", result.photos)
+    print_stat("Videos", result.videos)
     print()
     print("Metadata")
     print("--------")
-    print(f"Media JSON: {result.media_json}")
-    print(f"Albums: {result.albums}")
-    print(f"Remember lists: {result.remember_lists}")
-    print(f"Unknown JSON: {result.unknown_json}")
+    print_stat("Media JSON", result.media_json)
+    print_stat("Albums", result.albums)
+    print_stat("Remember lists", result.remember_lists)
+    print_stat("Unknown JSON", result.unknown_json)
 
     if result.unknown_files:
         print()

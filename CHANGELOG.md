@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0
+
+### Added
+- ExifTool stay-open mode.
+- ~30× performance improvement.
+- Live Health Check progress.
+- ExifTool session abstraction.
+
 ## 2.3.0-dev
 
 ### Planned

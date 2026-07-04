@@ -14,12 +14,11 @@ def load_resume_state():
         return None
 
 
-def save_resume_state(processed, current_file):
+def save_resume_state(last_completed_file):
     RESUME_FILE.parent.mkdir(exist_ok=True)
 
     state = {
-        "processed": processed,
-        "current_file": str(current_file),
+        "last_completed_file": str(last_completed_file),
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
 

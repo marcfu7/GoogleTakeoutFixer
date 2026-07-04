@@ -18,7 +18,7 @@ from resume import (
 from utils import get_google_date, is_google_media_json, scan_json_files
 
 
-def process_files():
+def process_files(resume=False):
     if not TAKEOUT.exists():
         print(f"ERROR: Takeout folder not found: {TAKEOUT}")
         sys.exit(1)
@@ -28,6 +28,8 @@ def process_files():
         sys.exit(1)
 
     json_files = scan_json_files()
+    resume_state = load_resume_state() if resume else None
+    start_index = find_resume_start_index(json_files, resume_state)
     total = len(json_files)
 
     updated = 0
@@ -42,7 +44,7 @@ def process_files():
     start_time = time.time()
 
     with log, ExifToolSession() as exiftool_session:
-        for json_path in json_files:
+        for json_path in json_files[start_index:]:
             processed += 1
 
             if processed == 1 or processed == total or processed % 25 == 0:

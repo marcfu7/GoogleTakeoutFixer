@@ -127,6 +127,18 @@ def process_files(resume=False):
                 log.write("\n")
 
         elapsed = time.time() - start_time
+
+        minutes = int(elapsed // 60)
+        seconds = elapsed % 60
+
+        if minutes:
+            elapsed_text = (
+                f"{minutes} minute{'s' if minutes != 1 else ''} "
+                f"{seconds:.1f} seconds"
+            )
+        else:
+            elapsed_text = f"{seconds:.1f} seconds"
+
         files_per_second = processed / elapsed if elapsed else 0
         milliseconds_per_file = (elapsed / processed) * 1000 if processed else 0
 
@@ -138,7 +150,7 @@ def process_files(resume=False):
         log.write(f"Missing media: {missing}\n")
         log.write(f"Skipped JSON: {skipped}\n")
         log.write(f"Failed: {failed}\n")
-        log.write(f"Elapsed seconds: {elapsed:.1f}\n")
+        log.write(f"Elapsed time: {elapsed_text}\n")
         log.write(f"Files per second: {files_per_second:.2f}\n")
         log.write(f"Milliseconds per file: {milliseconds_per_file:.2f}\n")
         
@@ -167,7 +179,7 @@ def process_files(resume=False):
     print()
     print("Performance")
     print("-----------")
-    print(f"Elapsed seconds: {elapsed:.1f}")
+    print(f"Elapsed time: {elapsed_text}")
     print(f"Files per second: {files_per_second:.2f}")
     print(f"Milliseconds per file: {milliseconds_per_file:.2f}")
     print()

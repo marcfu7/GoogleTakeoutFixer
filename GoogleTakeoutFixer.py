@@ -39,16 +39,17 @@ def process_files():
         for json_path in json_files:
             processed += 1
 
-            show_progress(
-                processed,
-                total,
-                updated,
-                already,
-                skipped,
-                missing,
-                failed,
-                json_path.name,
-            )
+            if processed == 1 or processed == total or processed % 25 == 0:
+                show_progress(
+                    processed,
+                    total,
+                    updated,
+                    already,
+                    skipped,
+                    missing,
+                    failed,
+                    json_path.name,
+                )
 
             if json_path.name.lower() in KNOWN_NON_MEDIA_JSON:
                 skipped += 1

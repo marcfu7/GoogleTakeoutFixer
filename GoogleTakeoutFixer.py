@@ -3,7 +3,13 @@ import json
 import sys
 import time
 
-from config import EXIFTOOL, KNOWN_NON_MEDIA_JSON, TAKEOUT
+from config import (
+    EXIFTOOL,
+    KNOWN_NON_MEDIA_JSON,
+    PROGRESS_UPDATE_INTERVAL,
+    RESUME_SAVE_INTERVAL,
+    TAKEOUT,
+)
 from healthcheck import health_check
 from logger import create_log_file
 from matcher import find_media
@@ -46,10 +52,11 @@ def process_files(resume=False):
     with log, ExifToolSession() as exiftool_session:
         for json_path in json_files[start_index:]:
             processed += 1
+            display_processed = start_index + processed
 
-            if processed == 1 or processed == total or processed % 25 == 0:
+            if display_processed == 1 or display_processed == total or display_processed % PROGRESS_UPDATE_INTERVAL == 0:
                 show_progress(
-                    processed,
+                    display_processed,
                     total,
                     updated,
                     already,
@@ -97,7 +104,9 @@ def process_files(resume=False):
             if already_correct(media, date, exiftool_session):
                 already += 1
                 log.write(f"ALREADY CORRECT: {media}\n")
-                save_resume_state(json_path)
+                if display_processed == total or display_processed % RESUME_SAVE_INTERVAL == 0:
+                    save_resume_state(json_path)
+
                 continue
 
             ok, err = write_dates(media, date, exiftool_session)
@@ -105,7 +114,9 @@ def process_files(resume=False):
             if ok:
                 updated += 1
                 log.write(f"UPDATED: {media}\n")
-                save_resume_state(json_path)
+                
+                if display_processed == total or display_processed % RESUME_SAVE_INTERVAL == 0:
+                    save_resume_state(json_path)
             else:
                 failed += 1
                 log.write(f"FAILED: {media}\n")
@@ -134,7 +145,7 @@ def process_files(resume=False):
     clear_resume_state()
 
     show_progress(
-        processed,
+        total,
         total,
         updated,
         already,

@@ -10,3 +10,6 @@ MEDIA_EXTS = [".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif", ".mp4", ".mov",
 KNOWN_NON_MEDIA_JSON = {"metadata.json", "remember-list.json"}
 
 RESUME_FILE = Path("logs/resume_state.json")
+
+PROGRESS_UPDATE_INTERVAL = 25
+RESUME_SAVE_INTERVAL = 25

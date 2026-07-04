@@ -11,6 +11,8 @@ from config import (
     RESUME_SAVE_INTERVAL,
     TAKEOUT,
 )
+
+from analyzer import run_analyze
 from healthcheck import health_check
 from logger import create_log_file
 from matcher import find_media
@@ -251,10 +253,7 @@ def main():
         process_files(resume=True)
 
     elif args.analyze:
-        print("Analyze Mode")
-        print("============")
-        print()
-        print("Not implemented yet.")
+        run_analyze(TAKEOUT)
 
     else:
         process_files()

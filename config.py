@@ -8,3 +8,5 @@ EXIFTOOL = Path(r"D:\Takeout\ExifTool\exiftool.exe")
 MEDIA_EXTS = [".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif", ".mp4", ".mov", ".avi", ".mkv", ".3gp"]
 
 KNOWN_NON_MEDIA_JSON = {"metadata.json", "remember-list.json"}
+
+RESUME_FILE = Path("logs/resume_state.json")

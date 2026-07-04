@@ -97,6 +97,7 @@ def process_files(resume=False):
             if already_correct(media, date, exiftool_session):
                 already += 1
                 log.write(f"ALREADY CORRECT: {media}\n")
+                save_resume_state(json_path)
                 continue
 
             ok, err = write_dates(media, date, exiftool_session)
@@ -104,6 +105,7 @@ def process_files(resume=False):
             if ok:
                 updated += 1
                 log.write(f"UPDATED: {media}\n")
+                save_resume_state(json_path)
             else:
                 failed += 1
                 log.write(f"FAILED: {media}\n")
@@ -128,6 +130,8 @@ def process_files(resume=False):
         log.write(f"Elapsed seconds: {elapsed:.1f}\n")
         log.write(f"Files per second: {files_per_second:.2f}\n")
         log.write(f"Milliseconds per file: {milliseconds_per_file:.2f}\n")
+        
+    clear_resume_state()
 
     show_progress(
         processed,

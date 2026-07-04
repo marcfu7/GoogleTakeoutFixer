@@ -203,4 +203,12 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print()
+        print("Interrupted by user.")
+        print("Progress has been saved.")
+        print()
+        print("Resume with:")
+        print("python GoogleTakeoutFixer.py --resume")

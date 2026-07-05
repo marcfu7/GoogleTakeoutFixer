@@ -11,6 +11,7 @@ from analysis_models import (
 )
 from utils import is_google_media_json
 from matcher import find_media
+from analysis_rules import assess_sidecar_coverage
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
@@ -233,6 +234,9 @@ def scan_files(root, files, result):
     for folder in folder_map.values():
         folder.folder_type = get_folder_type(folder)
         folder.integrity = get_folder_integrity(folder)
+        folder.assessment = assess_sidecar_coverage(
+        folder.coverage_ratio
+    )
 
     result.folders_found = sorted(
         folder_map.values(),
@@ -360,6 +364,7 @@ def print_summary(root, result):
             print(f"    Sidecars     : {folder.media_json}")
             print(f"    Coverage     : {folder.coverage_ratio:.2f}")
             print(f"    Integrity    : {folder.integrity}")
+            print(f"    Assessment   : {folder.assessment}")
 
     if result.albums_found:
         print()

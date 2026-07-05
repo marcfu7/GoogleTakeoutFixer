@@ -35,6 +35,7 @@ class Folder:
     coverage_ratio: float = 0.0
     integrity: str = ""
     folder_type: str = ""
+    assessment: str = ""
 
 
 @dataclass

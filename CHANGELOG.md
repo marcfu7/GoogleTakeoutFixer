@@ -18,6 +18,8 @@
 - Added migration readiness status to Analyze Mode.
 - Updated migration readiness to account for album integrity, reporting "Ready with limitations" when album metadata coverage is partial.
 - Added Folder Integrity v2, including per-folder sidecar coverage ratio and Clean / Partial / Broken integrity classification.
+- Added `analysis_rules.py` as the first Analyze Mode knowledge-base module.
+- Added sidecar coverage assessment so Analyze Mode can distinguish typical Google Photos exports from reduced or unexpectedly low sidecar coverage.
 
 ### Changed
 - Refactored Analyze Mode scanning into helper functions.

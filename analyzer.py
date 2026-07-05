@@ -11,7 +11,10 @@ from analysis_models import (
 )
 from utils import is_google_media_json
 from matcher import find_media
-from analysis_rules import assess_sidecar_coverage
+from analysis_rules import (
+    assess_sidecar_coverage,
+    build_recommendations,
+)
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
@@ -472,6 +475,13 @@ def print_summary(root, result):
         print_stat("Oldest media", oldest)
         print_stat("Newest media", newest)
 
+        print()
+        print("Recommendations")
+        print("---------------")
+
+        for recommendation in result.recommendations:
+            print(recommendation)
+
     print()
     print("Migration Readiness")
     print("-------------------")
@@ -543,5 +553,7 @@ def run_analyze(root_path):
         MigrationTarget("Synology Photos", migration_status),
         MigrationTarget("Nextcloud Photos", migration_status),
     ]
+
+    result.recommendations = build_recommendations(result)
 
     print_summary(root, result)

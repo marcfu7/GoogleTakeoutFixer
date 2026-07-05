@@ -89,6 +89,7 @@ class AnalysisResult:
     migration_targets: list = None
     remember_relationships: list = None
     library: LibraryInfo = None
+    recommendations: list = None
 
     def __post_init__(self):
         if self.unknown_files is None:
@@ -111,3 +112,5 @@ class AnalysisResult:
 
         if self.library is None:
             self.library = LibraryInfo()
+        if self.recommendations is None:
+            self.recommendations = []

@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,6 +22,8 @@ class AnalysisResult:
     unknown_files: list = None
     album_names: list = None
     album_metadata: list = None
+    oldest_timestamp: int | None = None
+    newest_timestamp: int | None = None
 
     def __post_init__(self):
         if self.unknown_files is None:
@@ -36,7 +39,10 @@ VIDEO_EXTENSIONS = {".mp4", ".mov"}
 
 
 def print_stat(label, value):
-    print(f"{label:.<22}{value:,}")
+    if isinstance(value, int):
+        value = f"{value:,}"
+
+    print(f"{label:.<22}{value}")
 
 def show_analyze_progress(current, total, filename):
     percent = (current / total) * 100 if total else 100
@@ -60,6 +66,26 @@ def process_json(path, root, result):
 
         if is_google_media_json(data):
             result.media_json += 1
+
+            timestamp = (
+                data.get("photoTakenTime", {})
+                .get("timestamp")
+            )
+
+            if timestamp:
+                timestamp = int(timestamp)
+
+                if (
+                    result.oldest_timestamp is None
+                    or timestamp < result.oldest_timestamp
+                ):
+                    result.oldest_timestamp = timestamp
+
+                if (
+                    result.newest_timestamp is None
+                    or timestamp > result.newest_timestamp
+                ):
+                    result.newest_timestamp = timestamp
         else:
             if path.name.lower() == "metadata.json":
                 result.albums += 1
@@ -187,7 +213,31 @@ def print_summary(root, result):
 
         for path in result.unknown_files:
             print(path)
+    
+        print()
+    print("Library")
+    print("-------")
 
+    if result.oldest_timestamp is not None:
+        oldest = datetime.utcfromtimestamp(
+            result.oldest_timestamp
+        ).strftime("%d %b %Y")
+
+        newest = datetime.utcfromtimestamp(
+            result.newest_timestamp
+        ).strftime("%d %b %Y")
+
+        print_stat("Oldest media", oldest)
+        print_stat("Newest media", newest)
+
+    print()
+    print("Status")
+    print("------")
+
+    if result.unknown_json == 0:
+        print("Ready for migration")
+    else:
+        print("Needs review")
     print()
     print("Status")
     print("------")

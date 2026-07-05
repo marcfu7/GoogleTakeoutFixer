@@ -186,11 +186,16 @@ def scan_files(root, files, result):
 
     folder_map = {}
 
+    filename_counts = {}
+
     for index, path in enumerate(files, start=1):
         if index == 1 or index == total or index % 100 == 0:
             show_analyze_progress(index, total, path.name)
 
         suffix = path.suffix.lower()
+
+        name = path.name.lower()
+        filename_counts[name] = filename_counts.get(name, 0) + 1
 
         folder_key = path.parent
 
@@ -275,6 +280,20 @@ def scan_files(root, files, result):
         key=lambda folder: folder.media_items,
         reverse=True,
     )
+
+    duplicates = []
+
+    for name, count in filename_counts.items():
+        if count > 1:
+            duplicates.append((name, count))
+
+    result.duplicate_media = sorted(
+        duplicates,
+        key=lambda item: item[1],
+        reverse=True,
+    )
+
+    result.duplicate_filenames = len(result.duplicate_media)
 
 def get_folder_type(folder):
     if folder.is_album:
@@ -386,6 +405,10 @@ def print_summary(root, result):
     )
     print_stat("Missing media", result.missing_media)
     print_stat("Unknown JSON", result.unknown_json)
+    print_stat(
+        "Duplicate filenames",
+        result.duplicate_filenames,
+    )
 
     if result.folders_found:
         print()

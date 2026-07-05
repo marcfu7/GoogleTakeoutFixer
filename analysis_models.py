@@ -82,6 +82,8 @@ class AnalysisResult:
     whatsapp_media: int = 0
     camera_media: int = 0
     edited_media: int = 0
+    duplicate_filenames: int = 0
+    duplicate_media: list = None
     unknown_files: list = None
     album_names: list = None
     albums_found: list = None
@@ -112,5 +114,9 @@ class AnalysisResult:
 
         if self.library is None:
             self.library = LibraryInfo()
+
         if self.recommendations is None:
             self.recommendations = []
+
+        if self.duplicate_media is None:
+            self.duplicate_media = []

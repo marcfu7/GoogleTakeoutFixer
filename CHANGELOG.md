@@ -18,6 +18,8 @@
 - Added album media statistics to Analyze Mode, including media item, photo, and video counts for detected album folders.
 - Added album integrity analysis to Analyze Mode, including sidecar coverage ratio and Clean / Partial / Broken album classification.
 - Updated migration readiness to account for album integrity, reporting "Ready with limitations" when album metadata coverage is partial.
+- Added folder statistics to Analyze Mode, including per-folder media, photo, video, JSON, and sidecar counts.
+- Added initial folder type detection based on folder contents, distinguishing user album folders from Google media folders.
 
 ### Changed
 - Refactored Analyze Mode scanning into helper functions.

@@ -5,6 +5,7 @@ from pathlib import Path
 from analysis_models import (
     Album,
     AnalysisResult,
+    Folder,
     MigrationTarget,
     RememberRelationship,
 )
@@ -150,11 +151,49 @@ def process_json(path, root, result):
 def scan_files(root, files, result):
     total = len(files)
 
+    folder_map = {}
+
     for index, path in enumerate(files, start=1):
         if index == 1 or index == total or index % 100 == 0:
             show_analyze_progress(index, total, path.name)
 
         suffix = path.suffix.lower()
+
+        folder_key = path.parent
+
+        if folder_key not in folder_map:
+            folder_map[folder_key] = Folder(
+                name=path.parent.name,
+                path=str(path.parent.relative_to(root)),
+            )
+
+        folder = folder_map[folder_key]
+
+        if suffix in PHOTO_EXTENSIONS:
+            folder.media_items += 1
+            folder.photos += 1
+
+        elif suffix in VIDEO_EXTENSIONS:
+            folder.media_items += 1
+            folder.videos += 1
+
+        elif suffix == ".json":
+            folder.json_files += 1
+
+            name = path.name.lower()
+
+            if name == "metadata.json":
+                folder.metadata_json += 1
+                folder.is_album = True
+
+            elif name == "remember-list.json":
+                folder.remember_lists += 1
+
+            elif name.endswith(".supplemental-metadata.json"):
+                folder.media_json += 1
+
+            else:
+                folder.unknown_json += 1
 
         if suffix in {".jpg", ".jpeg"}:
             result.media_files += 1
@@ -188,9 +227,33 @@ def scan_files(root, files, result):
             process_json(path, root, result)
 
     result.media_without_json = (
-        result.media_files - result.media_json
+        result.media_files - result.media_json        
     )
 
+    for folder in folder_map.values():
+        folder.folder_type = get_folder_type(folder)
+
+    result.folders_found = sorted(
+        folder_map.values(),
+        key=lambda folder: folder.media_items,
+        reverse=True,
+    )
+
+def get_folder_type(folder):
+    if folder.is_album:
+        return "User Album"
+
+    if (
+        folder.media_items > 0
+        and folder.media_json > 0
+        and folder.metadata_json == 0
+    ):
+        return "Google Media Folder"
+
+    if folder.media_items == 0 and folder.json_files > 0:
+        return "Metadata Folder"
+
+    return "Unknown"
 
 def get_album_integrity_status(album):
     if album.media_files == 0:
@@ -256,6 +319,24 @@ def print_summary(root, result):
     )
     print_stat("Missing media", result.missing_media)
     print_stat("Unknown JSON", result.unknown_json)
+
+    if result.folders_found:
+        print()
+        print("Folders")
+        print("-------")
+
+        for folder in result.folders_found:
+            if folder.media_items == 0:
+                continue
+
+            print()
+            print(folder.name)
+            print(f"    Type         : {folder.folder_type}")
+            print(f"    Media        : {folder.media_items}")
+            print(f"    Photos       : {folder.photos}")
+            print(f"    Videos       : {folder.videos}")
+            print(f"    JSON files   : {folder.json_files}")
+            print(f"    Sidecars     : {folder.media_json}")
 
     if result.albums_found:
         print()

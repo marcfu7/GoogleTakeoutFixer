@@ -18,6 +18,25 @@ class Album:
 
 
 @dataclass
+class Folder:
+    name: str
+    path: str
+    media_items: int = 0
+    photos: int = 0
+    videos: int = 0
+    json_files: int = 0
+    is_album: bool = False
+
+    # Structure intelligence
+    media_json: int = 0
+    metadata_json: int = 0
+    remember_lists: int = 0
+    unknown_json: int = 0
+
+    folder_type: str = ""
+
+
+@dataclass
 class LibraryInfo:
     oldest_timestamp: int | None = None
     newest_timestamp: int | None = None
@@ -57,6 +76,7 @@ class AnalysisResult:
     unknown_files: list = None
     album_names: list = None
     albums_found: list = None
+    folders_found: list = None
     migration_targets: list = None
     remember_relationships: list = None
     library: LibraryInfo = None
@@ -70,6 +90,9 @@ class AnalysisResult:
 
         if self.albums_found is None:
             self.albums_found = []
+
+        if self.folders_found is None:
+            self.folders_found = []
 
         if self.migration_targets is None:
             self.migration_targets = []

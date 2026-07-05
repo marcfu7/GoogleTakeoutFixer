@@ -11,6 +11,11 @@ class Album:
     photos: int = 0
     videos: int = 0
 
+    # Integrity (Phase 1)
+    sidecar_json: int = 0
+    media_files: int = 0
+    coverage_ratio: float = 0.0
+
 
 @dataclass
 class LibraryInfo:
@@ -23,6 +28,11 @@ class MigrationTarget:
     name: str
     status: str
     reason: str = ""
+
+
+@dataclass
+class RememberRelationship:
+    text: str
 
 
 @dataclass
@@ -41,10 +51,14 @@ class AnalysisResult:
     media_files: int = 0
     media_without_json: int = 0
     missing_media: int = 0
+    album_clean: int = 0
+    album_partial: int = 0
+    album_broken: int = 0
     unknown_files: list = None
     album_names: list = None
     albums_found: list = None
     migration_targets: list = None
+    remember_relationships: list = None
     library: LibraryInfo = None
 
     def __post_init__(self):
@@ -59,6 +73,9 @@ class AnalysisResult:
 
         if self.migration_targets is None:
             self.migration_targets = []
+
+        if self.remember_relationships is None:
+            self.remember_relationships = []
 
         if self.library is None:
             self.library = LibraryInfo()

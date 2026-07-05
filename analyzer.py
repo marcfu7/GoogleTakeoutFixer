@@ -2,7 +2,12 @@ import json
 from datetime import datetime, timezone
 from dataclasses import dataclass
 from pathlib import Path
-from analysis_models import Album, AnalysisResult, MigrationTarget
+from analysis_models import (
+    Album,
+    AnalysisResult,
+    MigrationTarget,
+    RememberRelationship,
+)
 from utils import is_google_media_json
 from matcher import find_media
 
@@ -16,6 +21,7 @@ def print_stat(label, value):
         value = f"{value:,}"
 
     print(f"{label:.<34}{value}")
+
 
 def show_analyze_progress(current, total, filename):
     percent = (current / total) * 100 if total else 100
@@ -64,26 +70,42 @@ def process_json(path, root, result):
                     or timestamp > result.library.newest_timestamp
                 ):
                     result.library.newest_timestamp = timestamp
+
         else:
             if path.name.lower() == "metadata.json":
                 result.albums += 1
 
-                album_files = [
-                    file_path
-                    for file_path in path.parent.iterdir()
-                    if file_path.is_file()
+                album_files = list(path.parent.iterdir())
+
+                media_files = [
+                    f for f in album_files
+                    if f.is_file()
+                    and f.suffix.lower() in PHOTO_EXTENSIONS | VIDEO_EXTENSIONS
+                ]
+
+                sidecars = [
+                    f for f in album_files
+                    if f.is_file()
+                    and f.name.endswith(".supplemental-metadata.json")
                 ]
 
                 photos = sum(
-                    1
-                    for file_path in album_files
-                    if file_path.suffix.lower() in PHOTO_EXTENSIONS
+                    1 for f in media_files
+                    if f.suffix.lower() in PHOTO_EXTENSIONS
                 )
 
                 videos = sum(
-                    1
-                    for file_path in album_files
-                    if file_path.suffix.lower() in VIDEO_EXTENSIONS
+                    1 for f in media_files
+                    if f.suffix.lower() in VIDEO_EXTENSIONS
+                )
+
+                media_count = len(media_files)
+                sidecar_count = len(sidecars)
+
+                coverage = (
+                    sidecar_count / media_count
+                    if media_count > 0
+                    else 0.0
                 )
 
                 album = Album(
@@ -94,9 +116,12 @@ def process_json(path, root, result):
                         data.get("date", {})
                         .get("timestamp", 0)
                     ),
-                    media_items=photos + videos,
+                    media_items=media_count,
                     photos=photos,
                     videos=videos,
+                    sidecar_json=sidecar_count,
+                    media_files=media_count,
+                    coverage_ratio=coverage,
                 )
 
                 result.albums_found.append(album)
@@ -104,6 +129,17 @@ def process_json(path, root, result):
 
             elif path.name.lower() == "remember-list.json":
                 result.remember_lists += 1
+
+                entries = data.get("entries", [])
+                if isinstance(entries, list):
+                    for entry in entries:
+                        if isinstance(entry, dict):
+                            text = entry.get("text")
+                            if text:
+                                result.remember_relationships.append(
+                                    RememberRelationship(text=text)
+                                )
+
             else:
                 add_unknown_json(path, root, result)
 
@@ -154,6 +190,19 @@ def scan_files(root, files, result):
     result.media_without_json = (
         result.media_files - result.media_json
     )
+
+
+def get_album_integrity_status(album):
+    if album.media_files == 0:
+        return "Empty"
+
+    if album.coverage_ratio >= 0.95:
+        return "Clean"
+
+    if album.coverage_ratio >= 0.5:
+        return "Partial"
+
+    return "Broken"
 
 
 def print_summary(root, result):
@@ -231,9 +280,22 @@ def print_summary(root, result):
 
                 print(f"    Created     : {created}")
 
+            status = get_album_integrity_status(album)
+
             print(f"    Media items : {album.media_items}")
             print(f"    Photos      : {album.photos}")
             print(f"    Videos      : {album.videos}")
+            print(f"    Sidecars    : {album.sidecar_json}")
+            print(f"    Coverage     : {album.coverage_ratio:.2f}")
+            print(f"    Integrity   : {status}")
+
+    if result.remember_relationships:
+        print()
+        print("Remembered Relationships")
+        print("------------------------")
+
+        for item in result.remember_relationships:
+            print(item.text)
 
     if result.unknown_files:
         print()
@@ -302,18 +364,35 @@ def run_analyze(root_path):
         and result.unknown_json == 0
     )
 
-    status = (
-        "Basic checks passed"
-        if basic_checks_passed
-        else "Needs review"
-    )
+    clean = 0
+    partial = 0
+    broken = 0
+
+    for album in result.albums_found:
+        album_status = get_album_integrity_status(album)
+
+        if album_status == "Clean":
+            clean += 1
+        elif album_status == "Partial":
+            partial += 1
+        elif album_status == "Broken":
+            broken += 1
+
+    if not basic_checks_passed:
+        migration_status = "Needs review"
+    elif broken > 0:
+        migration_status = "Needs review"
+    elif partial > 0:
+        migration_status = "Ready with limitations"
+    else:
+        migration_status = "Ready"
 
     result.migration_targets = [
-        MigrationTarget("Immich", status),
-        MigrationTarget("PhotoPrism", status),
-        MigrationTarget("DigiKam", status),
-        MigrationTarget("Synology Photos", status),
-        MigrationTarget("Nextcloud Photos", status),
+        MigrationTarget("Immich", migration_status),
+        MigrationTarget("PhotoPrism", migration_status),
+        MigrationTarget("DigiKam", migration_status),
+        MigrationTarget("Synology Photos", migration_status),
+        MigrationTarget("Nextcloud Photos", migration_status),
     ]
 
     print_summary(root, result)

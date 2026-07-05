@@ -30,6 +30,7 @@ class AnalysisResult:
     unknown_json: int = 0
     media_files: int = 0
     media_without_json: int = 0
+    missing_media: int = 0
     unknown_files: list = None
     album_names: list = None
     albums_found: list = None

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from analysis_models import Album, AnalysisResult
 from utils import is_google_media_json
+from matcher import find_media
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
@@ -38,6 +39,11 @@ def process_json(path, root, result):
 
         if is_google_media_json(data):
             result.media_json += 1
+
+            media, _ = find_media(path, data, dry_run=True)
+
+            if not media:
+                result.missing_media += 1
 
             timestamp = (
                 data.get("photoTakenTime", {})
@@ -175,6 +181,7 @@ def print_summary(root, result):
     print_stat("Media files", result.media_files)
     print_stat("Media JSON", result.media_json)
     print_stat("Media without JSON", result.media_without_json)
+    print_stat("Missing media", result.missing_media)
     print_stat("Unknown JSON", result.unknown_json)
 
     if result.albums_found:
@@ -230,15 +237,15 @@ def print_summary(root, result):
     print("Status")
     print("------")
 
-    if result.unknown_json == 0 and result.media_without_json == 0:
+    if result.unknown_json == 0 and result.missing_media == 0:
         print("Ready for migration")
     else:
         print("Needs review")
 
-        if result.media_without_json:
+        if result.missing_media:
             print(
-                f"Reason: {result.media_without_json:,} "
-                "media files do not have matching media JSON"
+                f"Reason: {result.missing_media:,} "
+                "media JSON files do not have matching media"
             )
 
         if result.unknown_json:

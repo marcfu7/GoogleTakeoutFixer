@@ -235,6 +235,18 @@ def print_summary(root, result):
     else:
         print("Needs review")
 
+        if result.media_without_json:
+            print(
+                f"Reason: {result.media_without_json:,} "
+                "media files do not have matching media JSON"
+            )
+
+        if result.unknown_json:
+            print(
+                f"Reason: {result.unknown_json:,} "
+                "unknown JSON files need investigation"
+            )
+
 
 def run_analyze(root_path):
     root = Path(root_path)

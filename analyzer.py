@@ -53,6 +53,35 @@ def process_json(path, root, result):
             if not media:
                 result.missing_media += 1
 
+            if data.get("people"):
+                result.people_tags += 1
+
+            if data.get("description"):
+                result.descriptions += 1
+
+            geo = data.get("geoData", {})
+            if (
+                geo.get("latitude", 0.0) != 0.0
+                or geo.get("longitude", 0.0) != 0.0
+            ):
+                result.gps_locations += 1
+
+            origin = data.get("googlePhotosOrigin", {})
+            if "mobileUpload" in origin:
+                folder = (
+                    origin["mobileUpload"]
+                    .get("deviceFolder", {})
+                    .get("localFolderName", "")
+                )
+
+                if folder.lower() == "whatsapp":
+                    result.whatsapp_media += 1
+                else:
+                    result.camera_media += 1
+
+            if data.get("googlePhotosOrigin", {}).get("webUpload"):
+                result.edited_media += 1
+
             timestamp = (
                 data.get("photoTakenTime", {})
                 .get("timestamp")
@@ -332,6 +361,16 @@ def print_summary(root, result):
     print_stat("Media JSON", result.media_json)
     print_stat("Albums", result.albums)
     print_stat("Remember lists", result.remember_lists)
+
+    print()
+    print("Metadata Intelligence")
+    print("---------------------")
+    print_stat("People tags", result.people_tags)
+    print_stat("Descriptions", result.descriptions)
+    print_stat("GPS locations", result.gps_locations)
+    print_stat("WhatsApp media", result.whatsapp_media)
+    print_stat("Camera media", result.camera_media)
+    print_stat("Edited media", result.edited_media)
 
     print()
     print("Integrity")

@@ -76,6 +76,12 @@ class AnalysisResult:
     album_clean: int = 0
     album_partial: int = 0
     album_broken: int = 0
+    people_tags: int = 0
+    descriptions: int = 0
+    gps_locations: int = 0
+    whatsapp_media: int = 0
+    camera_media: int = 0
+    edited_media: int = 0
     unknown_files: list = None
     album_names: list = None
     albums_found: list = None

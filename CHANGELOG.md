@@ -3,6 +3,10 @@
 ## 2.6.0-dev
 
 ## Unreleased
+- Added Analyze Mode library date range reporting.
+- Added Analyze Mode integrity summary for media files without JSON.
+- Added clearer Analyze Mode review status reasons.
+- Added album metadata display in Analyze Mode.
 
 ### Added
 - Added Analyze Mode foundation via `--analyze`.

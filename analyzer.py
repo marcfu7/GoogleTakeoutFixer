@@ -7,8 +7,13 @@ from utils import is_google_media_json
 
 @dataclass
 class AnalysisResult:
-    photos: int = 0
-    videos: int = 0
+    jpg: int = 0
+    png: int = 0
+    webp: int = 0
+    heic: int = 0
+    gif: int = 0
+    mp4: int = 0
+    mov: int = 0
     media_json: int = 0
     albums: int = 0
     remember_lists: int = 0
@@ -70,11 +75,26 @@ def scan_files(root, files, result):
 
         suffix = path.suffix.lower()
 
-        if suffix in PHOTO_EXTENSIONS:
-            result.photos += 1
+        if suffix in {".jpg", ".jpeg"}:
+            result.jpg += 1
 
-        elif suffix in VIDEO_EXTENSIONS:
-            result.videos += 1
+        elif suffix == ".png":
+            result.png += 1
+
+        elif suffix == ".webp":
+            result.webp += 1
+
+        elif suffix == ".heic":
+            result.heic += 1
+
+        elif suffix == ".gif":
+            result.gif += 1
+
+        elif suffix == ".mp4":
+            result.mp4 += 1
+
+        elif suffix == ".mov":
+            result.mov += 1
 
         elif suffix == ".json":
             process_json(path, root, result)
@@ -90,8 +110,27 @@ def print_summary(root, result):
     print()
     print("Media")
     print("-----")
-    print_stat("Photos", result.photos)
-    print_stat("Videos", result.videos)
+    photos = (
+        result.jpg
+        + result.png
+        + result.webp
+        + result.heic
+        + result.gif
+    )
+
+    videos = result.mp4 + result.mov
+
+    print_stat("Photos", photos)
+    print_stat("Videos", videos)
+    print()
+
+    print_stat("JPG/JPEG", result.jpg)
+    print_stat("PNG", result.png)
+    print_stat("WEBP", result.webp)
+    print_stat("HEIC", result.heic)
+    print_stat("GIF", result.gif)
+    print_stat("MP4", result.mp4)
+    print_stat("MOV", result.mov)
     print()
     print("Metadata")
     print("--------")

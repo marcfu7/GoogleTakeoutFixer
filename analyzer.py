@@ -7,6 +7,13 @@ from utils import is_google_media_json
 
 
 @dataclass
+class Album:
+    title: str
+    description: str
+    access: str
+    timestamp: int
+
+@dataclass
 class AnalysisResult:
     jpg: int = 0
     png: int = 0
@@ -21,7 +28,7 @@ class AnalysisResult:
     unknown_json: int = 0
     unknown_files: list = None
     album_names: list = None
-    album_metadata: list = None
+    albums_found: list = None
     oldest_timestamp: int | None = None
     newest_timestamp: int | None = None
 
@@ -30,8 +37,8 @@ class AnalysisResult:
             self.unknown_files = []
         if self.album_names is None:
             self.album_names = []
-        if self.album_metadata is None:
-            self.album_metadata = []
+        if self.albums_found is None:
+            self.albums_found = []
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
@@ -90,12 +97,18 @@ def process_json(path, root, result):
             if path.name.lower() == "metadata.json":
                 result.albums += 1
 
-                result.album_metadata.append(data)
+                album = Album(
+                    title=data.get("title", "(Untitled album)"),
+                    description=data.get("description", ""),
+                    access=data.get("access", ""),
+                    timestamp=int(
+                        data.get("date", {})
+                        .get("timestamp", 0)
+                    ),
+                )
 
-                title = data.get("title")
-
-                if title:
-                    result.album_names.append(title)
+                result.albums_found.append(album)
+                result.album_names.append(album.title)
 
             elif path.name.lower() == "remember-list.json":
                 result.remember_lists += 1
@@ -148,8 +161,7 @@ def print_summary(root, result):
     print()
     print(f"Root: {root}")
     print()
-    print("Media")
-    print("-----")
+
     photos = (
         result.jpg
         + result.png
@@ -160,6 +172,8 @@ def print_summary(root, result):
 
     videos = result.mp4 + result.mov
 
+    print("Media")
+    print("-----")
     print_stat("Photos", photos)
     print_stat("Videos", videos)
     print()
@@ -171,6 +185,7 @@ def print_summary(root, result):
     print_stat("GIF", result.gif)
     print_stat("MP4", result.mp4)
     print_stat("MOV", result.mov)
+
     print()
     print("Metadata")
     print("--------")
@@ -179,32 +194,27 @@ def print_summary(root, result):
     print_stat("Remember lists", result.remember_lists)
     print_stat("Unknown JSON", result.unknown_json)
 
-    if result.album_names:
+    if result.albums_found:
         print()
         print("Albums")
         print("------")
 
-        for metadata in result.album_metadata:
+        for album in result.albums_found:
             print()
+            print(album.title)
 
-            print(metadata.get("title", "(Untitled album)"))
+            if album.description:
+                print(f"    Description : {album.description}")
 
-            description = metadata.get("description", "").strip()
+            if album.access:
+                print(f"    Access      : {album.access}")
 
-            if description:
-                print(f"    Description : {description}")
+            if album.timestamp:
+                created = datetime.utcfromtimestamp(
+                    album.timestamp
+                ).strftime("%d %b %Y")
 
-            access = metadata.get("access")
-
-            if access:
-                print(f"    Access      : {access}")
-
-            date = metadata.get("date", {})
-
-            formatted = date.get("formatted")
-
-            if formatted:
-                print(f"    Created     : {formatted}")
+                print(f"    Created     : {created}")
 
     if result.unknown_files:
         print()
@@ -213,8 +223,8 @@ def print_summary(root, result):
 
         for path in result.unknown_files:
             print(path)
-    
-        print()
+
+    print()
     print("Library")
     print("-------")
 
@@ -230,14 +240,6 @@ def print_summary(root, result):
         print_stat("Oldest media", oldest)
         print_stat("Newest media", newest)
 
-    print()
-    print("Status")
-    print("------")
-
-    if result.unknown_json == 0:
-        print("Ready for migration")
-    else:
-        print("Needs review")
     print()
     print("Status")
     print("------")

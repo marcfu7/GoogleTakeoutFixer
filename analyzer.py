@@ -241,12 +241,11 @@ def print_summary(root, result):
     print("-------------------")
 
     for target in result.migration_targets:
-        status = "Basic checks passed" if target.ready else "Needs review"
-        print_stat(target.name, status)
+        print_stat(target.name, target.status)
 
     failed_targets = [
         target for target in result.migration_targets
-        if not target.ready
+        if target.status != "Basic checks passed"
     ]
 
     if failed_targets:
@@ -273,17 +272,23 @@ def run_analyze(root_path):
 
     scan_files(root, files, result)
 
-    ready = (
+    basic_checks_passed = (
         result.missing_media == 0
         and result.unknown_json == 0
     )
 
+    status = (
+        "Basic checks passed"
+        if basic_checks_passed
+        else "Needs review"
+    )
+
     result.migration_targets = [
-        MigrationTarget("Immich", ready),
-        MigrationTarget("PhotoPrism", ready),
-        MigrationTarget("DigiKam", ready),
-        MigrationTarget("Synology Photos", ready),
-        MigrationTarget("Nextcloud Photos", ready),
+        MigrationTarget("Immich", status),
+        MigrationTarget("PhotoPrism", status),
+        MigrationTarget("DigiKam", status),
+        MigrationTarget("Synology Photos", status),
+        MigrationTarget("Nextcloud Photos", status),
     ]
 
     print_summary(root, result)

@@ -18,7 +18,7 @@ class LibraryInfo:
 @dataclass
 class MigrationTarget:
     name: str
-    ready: bool
+    status: str
     reason: str = ""
 
 

@@ -22,6 +22,7 @@
 - Increased Analyze Mode report label width for improved alignment of longer statistic names.
 - Added the initial Migration Readiness framework to Analyze Mode.
 - Analyze Mode now reports a basic migration assessment for supported gallery platforms based on integrity checks.
+- Refactored MigrationTarget to use flexible status values instead of a boolean readiness flag, preparing Analyze Mode for destination-specific migration assessments.
 
 ## 2.3.0
 

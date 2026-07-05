@@ -1,10 +1,15 @@
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from dataclasses import dataclass
 from pathlib import Path
 
 from utils import is_google_media_json
 
+
+@dataclass
+class LibraryInfo:
+    oldest_timestamp: int | None = None
+    newest_timestamp: int | None = None
 
 @dataclass
 class Album:
@@ -29,16 +34,20 @@ class AnalysisResult:
     unknown_files: list = None
     album_names: list = None
     albums_found: list = None
-    oldest_timestamp: int | None = None
-    newest_timestamp: int | None = None
+    library: LibraryInfo = None
 
     def __post_init__(self):
         if self.unknown_files is None:
             self.unknown_files = []
+
         if self.album_names is None:
             self.album_names = []
+
         if self.albums_found is None:
             self.albums_found = []
+
+        if self.library is None:
+            self.library = LibraryInfo()
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
@@ -83,16 +92,16 @@ def process_json(path, root, result):
                 timestamp = int(timestamp)
 
                 if (
-                    result.oldest_timestamp is None
-                    or timestamp < result.oldest_timestamp
+                    result.library.oldest_timestamp is None
+                    or timestamp < result.library.oldest_timestamp
                 ):
-                    result.oldest_timestamp = timestamp
+                    result.library.oldest_timestamp = timestamp
 
                 if (
-                    result.newest_timestamp is None
-                    or timestamp > result.newest_timestamp
+                    result.library.newest_timestamp is None
+                    or timestamp > result.library.newest_timestamp
                 ):
-                    result.newest_timestamp = timestamp
+                    result.library.newest_timestamp = timestamp
         else:
             if path.name.lower() == "metadata.json":
                 result.albums += 1
@@ -210,7 +219,7 @@ def print_summary(root, result):
                 print(f"    Access      : {album.access}")
 
             if album.timestamp:
-                created = datetime.utcfromtimestamp(
+                created = datetime.fromtimestamp(
                     album.timestamp
                 ).strftime("%d %b %Y")
 
@@ -228,13 +237,15 @@ def print_summary(root, result):
     print("Library")
     print("-------")
 
-    if result.oldest_timestamp is not None:
-        oldest = datetime.utcfromtimestamp(
-            result.oldest_timestamp
+    if result.library.oldest_timestamp is not None:
+        oldest = datetime.fromtimestamp(
+            result.library.oldest_timestamp,
+            tz=timezone.utc,
         ).strftime("%d %b %Y")
 
-        newest = datetime.utcfromtimestamp(
-            result.newest_timestamp
+        newest = datetime.fromtimestamp(
+            result.library.newest_timestamp,
+            tz=timezone.utc,
         ).strftime("%d %b %Y")
 
         print_stat("Oldest media", oldest)

@@ -2,52 +2,8 @@ import json
 from datetime import datetime, timezone
 from dataclasses import dataclass
 from pathlib import Path
-
+from analysis_models import Album, AnalysisResult
 from utils import is_google_media_json
-
-
-@dataclass
-class LibraryInfo:
-    oldest_timestamp: int | None = None
-    newest_timestamp: int | None = None
-
-@dataclass
-class Album:
-    title: str
-    description: str
-    access: str
-    timestamp: int
-
-@dataclass
-class AnalysisResult:
-    jpg: int = 0
-    png: int = 0
-    webp: int = 0
-    heic: int = 0
-    gif: int = 0
-    mp4: int = 0
-    mov: int = 0
-    media_json: int = 0
-    albums: int = 0
-    remember_lists: int = 0
-    unknown_json: int = 0
-    unknown_files: list = None
-    album_names: list = None
-    albums_found: list = None
-    library: LibraryInfo = None
-
-    def __post_init__(self):
-        if self.unknown_files is None:
-            self.unknown_files = []
-
-        if self.album_names is None:
-            self.album_names = []
-
-        if self.albums_found is None:
-            self.albums_found = []
-
-        if self.library is None:
-            self.library = LibraryInfo()
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}

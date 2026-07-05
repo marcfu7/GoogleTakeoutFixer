@@ -19,10 +19,14 @@ class AnalysisResult:
     remember_lists: int = 0
     unknown_json: int = 0
     unknown_files: list = None
+    album_names: list = None
 
     def __post_init__(self):
         if self.unknown_files is None:
             self.unknown_files = []
+
+        if self.album_names is None:
+            self.album_names = []
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
@@ -57,6 +61,12 @@ def process_json(path, root, result):
         else:
             if path.name.lower() == "metadata.json":
                 result.albums += 1
+
+                title = data.get("title")
+
+                if title:
+                    result.album_names.append(title)
+
             elif path.name.lower() == "remember-list.json":
                 result.remember_lists += 1
             else:
@@ -138,6 +148,14 @@ def print_summary(root, result):
     print_stat("Albums", result.albums)
     print_stat("Remember lists", result.remember_lists)
     print_stat("Unknown JSON", result.unknown_json)
+
+    if result.album_names:
+        print()
+        print("Albums")
+        print("------")
+
+        for album in sorted(result.album_names):
+            print(f"- {album}")
 
     if result.unknown_files:
         print()

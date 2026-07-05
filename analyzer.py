@@ -232,6 +232,7 @@ def scan_files(root, files, result):
 
     for folder in folder_map.values():
         folder.folder_type = get_folder_type(folder)
+        folder.integrity = get_folder_integrity(folder)
 
     result.folders_found = sorted(
         folder_map.values(),
@@ -254,6 +255,26 @@ def get_folder_type(folder):
         return "Metadata Folder"
 
     return "Unknown"
+
+def get_folder_integrity(folder):
+    if folder.media_items == 0:
+        return "Empty"
+
+    coverage = (
+        folder.media_json / folder.media_items
+        if folder.media_items > 0
+        else 0.0
+    )
+
+    folder.coverage_ratio = coverage
+
+    if coverage >= 0.95:
+        return "Clean"
+
+    if coverage >= 0.50:
+        return "Partial"
+
+    return "Broken"
 
 def get_album_integrity_status(album):
     if album.media_files == 0:
@@ -337,6 +358,8 @@ def print_summary(root, result):
             print(f"    Videos       : {folder.videos}")
             print(f"    JSON files   : {folder.json_files}")
             print(f"    Sidecars     : {folder.media_json}")
+            print(f"    Coverage     : {folder.coverage_ratio:.2f}")
+            print(f"    Integrity    : {folder.integrity}")
 
     if result.albums_found:
         print()

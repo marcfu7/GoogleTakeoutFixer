@@ -17,6 +17,7 @@
 - Added Folder Intelligence v1, classifying folders based on their contents rather than folder names.
 - Added migration readiness status to Analyze Mode.
 - Updated migration readiness to account for album integrity, reporting "Ready with limitations" when album metadata coverage is partial.
+- Added Folder Integrity v2, including per-folder sidecar coverage ratio and Clean / Partial / Broken integrity classification.
 
 ### Changed
 - Refactored Analyze Mode scanning into helper functions.

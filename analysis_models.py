@@ -32,7 +32,8 @@ class Folder:
     metadata_json: int = 0
     remember_lists: int = 0
     unknown_json: int = 0
-
+    coverage_ratio: float = 0.0
+    integrity: str = ""
     folder_type: str = ""
 
 

@@ -15,6 +15,7 @@
 - Added Analyze Mode progress display.
 - Added album metadata, remember-list, and unknown JSON detection.
 - Added migration readiness status to Analyze Mode.
+- Added album media statistics to Analyze Mode, including media item, photo, and video counts for detected album folders.
 
 ### Changed
 - Refactored Analyze Mode scanning into helper functions.

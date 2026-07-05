@@ -68,6 +68,24 @@ def process_json(path, root, result):
             if path.name.lower() == "metadata.json":
                 result.albums += 1
 
+                album_files = [
+                    file_path
+                    for file_path in path.parent.iterdir()
+                    if file_path.is_file()
+                ]
+
+                photos = sum(
+                    1
+                    for file_path in album_files
+                    if file_path.suffix.lower() in PHOTO_EXTENSIONS
+                )
+
+                videos = sum(
+                    1
+                    for file_path in album_files
+                    if file_path.suffix.lower() in VIDEO_EXTENSIONS
+                )
+
                 album = Album(
                     title=data.get("title", "(Untitled album)"),
                     description=data.get("description", ""),
@@ -76,6 +94,9 @@ def process_json(path, root, result):
                         data.get("date", {})
                         .get("timestamp", 0)
                     ),
+                    media_items=photos + videos,
+                    photos=photos,
+                    videos=videos,
                 )
 
                 result.albums_found.append(album)
@@ -209,6 +230,10 @@ def print_summary(root, result):
                 ).strftime("%d %b %Y")
 
                 print(f"    Created     : {created}")
+
+            print(f"    Media items : {album.media_items}")
+            print(f"    Photos      : {album.photos}")
+            print(f"    Videos      : {album.videos}")
 
     if result.unknown_files:
         print()

@@ -7,6 +7,9 @@ class Album:
     description: str
     access: str
     timestamp: int
+    media_items: int = 0
+    photos: int = 0
+    videos: int = 0
 
 
 @dataclass

@@ -20,13 +20,15 @@ class AnalysisResult:
     unknown_json: int = 0
     unknown_files: list = None
     album_names: list = None
+    album_metadata: list = None
 
     def __post_init__(self):
         if self.unknown_files is None:
             self.unknown_files = []
-
         if self.album_names is None:
             self.album_names = []
+        if self.album_metadata is None:
+            self.album_metadata = []
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
@@ -61,6 +63,8 @@ def process_json(path, root, result):
         else:
             if path.name.lower() == "metadata.json":
                 result.albums += 1
+
+                result.album_metadata.append(data)
 
                 title = data.get("title")
 
@@ -154,8 +158,27 @@ def print_summary(root, result):
         print("Albums")
         print("------")
 
-        for album in sorted(result.album_names):
-            print(f"- {album}")
+        for metadata in result.album_metadata:
+            print()
+
+            print(metadata.get("title", "(Untitled album)"))
+
+            description = metadata.get("description", "").strip()
+
+            if description:
+                print(f"    Description : {description}")
+
+            access = metadata.get("access")
+
+            if access:
+                print(f"    Access      : {access}")
+
+            date = metadata.get("date", {})
+
+            formatted = date.get("formatted")
+
+            if formatted:
+                print(f"    Created     : {formatted}")
 
     if result.unknown_files:
         print()

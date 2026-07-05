@@ -15,7 +15,7 @@ def print_stat(label, value):
     if isinstance(value, int):
         value = f"{value:,}"
 
-    print(f"{label:.<22}{value}")
+    print(f"{label:.<34}{value}")
 
 def show_analyze_progress(current, total, filename):
     percent = (current / total) * 100 if total else 100
@@ -180,7 +180,10 @@ def print_summary(root, result):
     print("---------")
     print_stat("Media files", result.media_files)
     print_stat("Media JSON", result.media_json)
-    print_stat("Media without JSON", result.media_without_json)
+    print_stat(
+        "Media without dedicated JSON",
+        result.media_without_json,
+    )
     print_stat("Missing media", result.missing_media)
     print_stat("Unknown JSON", result.unknown_json)
 

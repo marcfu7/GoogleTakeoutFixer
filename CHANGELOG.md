@@ -2,6 +2,8 @@
 
 ## 2.6.0-dev
 
+
+
 ## Unreleased
 - Added Analyze Mode library date range reporting.
 - Added Analyze Mode integrity summary for media files without JSON.
@@ -18,6 +20,8 @@
 
 ### Changed
 - Refactored Analyze Mode scanning into helper functions.
+- Renamed "Media without JSON" to "Media without dedicated JSON" in Analyze Mode for improved accuracy.
+- Increased Analyze Mode report label width for improved alignment of longer statistic names.
 
 ## 2.3.0
 

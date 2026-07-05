@@ -234,9 +234,9 @@ def scan_files(root, files, result):
     for folder in folder_map.values():
         folder.folder_type = get_folder_type(folder)
         folder.integrity = get_folder_integrity(folder)
-        folder.assessment = assess_sidecar_coverage(
-        folder.coverage_ratio
-    )
+        folder.assessment, folder.confidence = assess_sidecar_coverage(
+            folder.coverage_ratio
+        )
 
     result.folders_found = sorted(
         folder_map.values(),
@@ -365,6 +365,7 @@ def print_summary(root, result):
             print(f"    Coverage     : {folder.coverage_ratio:.2f}")
             print(f"    Integrity    : {folder.integrity}")
             print(f"    Assessment   : {folder.assessment}")
+            print(f"    Confidence   : {folder.confidence}")
 
     if result.albums_found:
         print()

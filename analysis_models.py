@@ -36,6 +36,7 @@ class Folder:
     integrity: str = ""
     folder_type: str = ""
     assessment: str = ""
+    confidence: str = ""
 
 
 @dataclass

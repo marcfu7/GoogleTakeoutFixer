@@ -2,8 +2,6 @@
 
 ## 2.6.0-dev
 
-
-
 ## Unreleased
 - Added Analyze Mode library date range reporting.
 - Added Analyze Mode integrity summary for media files without JSON.
@@ -22,6 +20,8 @@
 - Refactored Analyze Mode scanning into helper functions.
 - Renamed "Media without JSON" to "Media without dedicated JSON" in Analyze Mode for improved accuracy.
 - Increased Analyze Mode report label width for improved alignment of longer statistic names.
+- Added the initial Migration Readiness framework to Analyze Mode.
+- Analyze Mode now reports a basic migration assessment for supported gallery platforms based on integrity checks.
 
 ## 2.3.0
 

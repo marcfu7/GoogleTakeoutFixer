@@ -16,6 +16,13 @@ class LibraryInfo:
 
 
 @dataclass
+class MigrationTarget:
+    name: str
+    ready: bool
+    reason: str = ""
+
+
+@dataclass
 class AnalysisResult:
     jpg: int = 0
     png: int = 0
@@ -34,6 +41,7 @@ class AnalysisResult:
     unknown_files: list = None
     album_names: list = None
     albums_found: list = None
+    migration_targets: list = None
     library: LibraryInfo = None
 
     def __post_init__(self):
@@ -45,6 +53,9 @@ class AnalysisResult:
 
         if self.albums_found is None:
             self.albums_found = []
+
+        if self.migration_targets is None:
+            self.migration_targets = []
 
         if self.library is None:
             self.library = LibraryInfo()

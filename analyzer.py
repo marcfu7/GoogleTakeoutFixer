@@ -2,7 +2,7 @@ import json
 from datetime import datetime, timezone
 from dataclasses import dataclass
 from pathlib import Path
-from analysis_models import Album, AnalysisResult
+from analysis_models import Album, AnalysisResult, MigrationTarget
 from utils import is_google_media_json
 from matcher import find_media
 
@@ -237,13 +237,20 @@ def print_summary(root, result):
         print_stat("Newest media", newest)
 
     print()
-    print("Status")
-    print("------")
+    print("Migration Readiness")
+    print("-------------------")
 
-    if result.unknown_json == 0 and result.missing_media == 0:
-        print("Ready for migration")
-    else:
-        print("Needs review")
+    for target in result.migration_targets:
+        status = "Basic checks passed" if target.ready else "Needs review"
+        print_stat(target.name, status)
+
+    failed_targets = [
+        target for target in result.migration_targets
+        if not target.ready
+    ]
+
+    if failed_targets:
+        print()
 
         if result.missing_media:
             print(
@@ -265,4 +272,18 @@ def run_analyze(root_path):
     files = [path for path in root.rglob("*") if path.is_file()]
 
     scan_files(root, files, result)
+
+    ready = (
+        result.missing_media == 0
+        and result.unknown_json == 0
+    )
+
+    result.migration_targets = [
+        MigrationTarget("Immich", ready),
+        MigrationTarget("PhotoPrism", ready),
+        MigrationTarget("DigiKam", ready),
+        MigrationTarget("Synology Photos", ready),
+        MigrationTarget("Nextcloud Photos", ready),
+    ]
+
     print_summary(root, result)

@@ -94,28 +94,39 @@ def scan_files(root, files, result):
         suffix = path.suffix.lower()
 
         if suffix in {".jpg", ".jpeg"}:
+            result.media_files += 1
             result.jpg += 1
 
         elif suffix == ".png":
+            result.media_files += 1
             result.png += 1
 
         elif suffix == ".webp":
+            result.media_files += 1
             result.webp += 1
 
         elif suffix == ".heic":
+            result.media_files += 1
             result.heic += 1
 
         elif suffix == ".gif":
+            result.media_files += 1
             result.gif += 1
 
         elif suffix == ".mp4":
+            result.media_files += 1
             result.mp4 += 1
 
         elif suffix == ".mov":
+            result.media_files += 1
             result.mov += 1
 
         elif suffix == ".json":
             process_json(path, root, result)
+
+    result.media_without_json = (
+        result.media_files - result.media_json
+    )
 
 
 def print_summary(root, result):
@@ -157,6 +168,13 @@ def print_summary(root, result):
     print_stat("Media JSON", result.media_json)
     print_stat("Albums", result.albums)
     print_stat("Remember lists", result.remember_lists)
+
+    print()
+    print("Integrity")
+    print("---------")
+    print_stat("Media files", result.media_files)
+    print_stat("Media JSON", result.media_json)
+    print_stat("Media without JSON", result.media_without_json)
     print_stat("Unknown JSON", result.unknown_json)
 
     if result.albums_found:
@@ -176,7 +194,8 @@ def print_summary(root, result):
 
             if album.timestamp:
                 created = datetime.fromtimestamp(
-                    album.timestamp
+                    album.timestamp,
+                    tz=timezone.utc,
                 ).strftime("%d %b %Y")
 
                 print(f"    Created     : {created}")
@@ -211,7 +230,7 @@ def print_summary(root, result):
     print("Status")
     print("------")
 
-    if result.unknown_json == 0:
+    if result.unknown_json == 0 and result.media_without_json == 0:
         print("Ready for migration")
     else:
         print("Needs review")

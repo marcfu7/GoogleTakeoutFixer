@@ -90,9 +90,10 @@ class AnalysisResult:
     folders_found: list = None
     migration_targets: list = None
     remember_relationships: list = None
+    recommendations: list = None
     library: LibraryInfo = None
     timeline: dict = None
-    recommendations: list = None
+    camera_models: dict = None
 
     def __post_init__(self):
         if self.unknown_files is None:

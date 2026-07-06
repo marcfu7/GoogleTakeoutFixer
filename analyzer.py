@@ -93,6 +93,15 @@ def process_json(path, root, result):
             if timestamp:
                 timestamp = int(timestamp)
 
+                year = datetime.fromtimestamp(
+                    timestamp,
+                    tz=timezone.utc,
+                ).year
+
+                result.timeline[year] = (
+                    result.timeline.get(year, 0) + 1
+                )
+
                 if (
                     result.library.oldest_timestamp is None
                     or timestamp < result.library.oldest_timestamp
@@ -497,6 +506,13 @@ def print_summary(root, result):
 
         print_stat("Oldest media", oldest)
         print_stat("Newest media", newest)
+
+        print()
+        print("Timeline")
+        print("--------")
+
+        for year in sorted(result.timeline):
+            print_stat(year, result.timeline[year])
 
         print()
         print("Recommendations")

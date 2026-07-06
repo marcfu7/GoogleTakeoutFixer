@@ -22,6 +22,7 @@
 - Added sidecar coverage assessment so Analyze Mode can distinguish typical Google Photos exports from reduced or unexpectedly low sidecar coverage.
 - Added confidence levels to folder sidecar coverage assessments.
 - Added Metadata Intelligence v1 to Analyze Mode, including people tag, description, GPS, WhatsApp, camera, and edited media counters.
+- Added Timeline Intelligence v1 to Analyze Mode, showing media counts by year.
 
 ### Changed
 - Refactored Analyze Mode scanning into helper functions.

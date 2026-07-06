@@ -91,6 +91,7 @@ class AnalysisResult:
     migration_targets: list = None
     remember_relationships: list = None
     library: LibraryInfo = None
+    timeline: dict = None
     recommendations: list = None
 
     def __post_init__(self):
@@ -120,3 +121,6 @@ class AnalysisResult:
 
         if self.duplicate_media is None:
             self.duplicate_media = []
+
+        if self.timeline is None:
+            self.timeline = {}

@@ -29,6 +29,7 @@ def assess_sidecar_coverage(coverage_ratio):
         "Low",
     )
 
+
 def build_recommendations(result):
     recommendations = []
 
@@ -38,7 +39,7 @@ def build_recommendations(result):
         )
     else:
         recommendations.append(
-            f"⚠ {result.missing_media} media JSON files have no matching media."
+            f"⚠ {result.missing_media:,} media JSON files have no matching media."
         )
 
     if result.unknown_json == 0:

@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timezone
-from dataclasses import dataclass
 from pathlib import Path
+
 from analysis_models import (
     Album,
     AnalysisResult,
@@ -9,8 +9,12 @@ from analysis_models import (
     MigrationTarget,
     RememberRelationship,
 )
-from utils import is_google_media_json
+from analysis_rules import (
+    assess_sidecar_coverage,
+    build_recommendations,
+)
 from matcher import find_media
+from utils import is_google_media_json
 
 
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"}
@@ -52,6 +56,35 @@ def process_json(path, root, result):
             if not media:
                 result.missing_media += 1
 
+            if data.get("people"):
+                result.people_tags += 1
+
+            if data.get("description"):
+                result.descriptions += 1
+
+            geo = data.get("geoData", {})
+            if (
+                geo.get("latitude", 0.0) != 0.0
+                or geo.get("longitude", 0.0) != 0.0
+            ):
+                result.gps_locations += 1
+
+            origin = data.get("googlePhotosOrigin", {})
+            if "mobileUpload" in origin:
+                folder = (
+                    origin["mobileUpload"]
+                    .get("deviceFolder", {})
+                    .get("localFolderName", "")
+                )
+
+                if folder.lower() == "whatsapp":
+                    result.whatsapp_media += 1
+                else:
+                    result.camera_media += 1
+
+            if data.get("googlePhotosOrigin", {}).get("webUpload"):
+                result.edited_media += 1
+
             timestamp = (
                 data.get("photoTakenTime", {})
                 .get("timestamp")
@@ -59,6 +92,15 @@ def process_json(path, root, result):
 
             if timestamp:
                 timestamp = int(timestamp)
+
+                year = datetime.fromtimestamp(
+                    timestamp,
+                    tz=timezone.utc,
+                ).year
+
+                result.timeline[year] = (
+                    result.timeline.get(year, 0) + 1
+                )
 
                 if (
                     result.library.oldest_timestamp is None
@@ -79,25 +121,36 @@ def process_json(path, root, result):
                 album_files = list(path.parent.iterdir())
 
                 media_files = [
-                    f for f in album_files
-                    if f.is_file()
-                    and f.suffix.lower() in PHOTO_EXTENSIONS | VIDEO_EXTENSIONS
+                    file_path
+                    for file_path in album_files
+                    if (
+                        file_path.is_file()
+                        and file_path.suffix.lower()
+                        in PHOTO_EXTENSIONS | VIDEO_EXTENSIONS
+                    )
                 ]
 
                 sidecars = [
-                    f for f in album_files
-                    if f.is_file()
-                    and f.name.endswith(".supplemental-metadata.json")
+                    file_path
+                    for file_path in album_files
+                    if (
+                        file_path.is_file()
+                        and file_path.name.endswith(
+                            ".supplemental-metadata.json"
+                        )
+                    )
                 ]
 
                 photos = sum(
-                    1 for f in media_files
-                    if f.suffix.lower() in PHOTO_EXTENSIONS
+                    1
+                    for file_path in media_files
+                    if file_path.suffix.lower() in PHOTO_EXTENSIONS
                 )
 
                 videos = sum(
-                    1 for f in media_files
-                    if f.suffix.lower() in VIDEO_EXTENSIONS
+                    1
+                    for file_path in media_files
+                    if file_path.suffix.lower() in VIDEO_EXTENSIONS
                 )
 
                 media_count = len(media_files)
@@ -152,12 +205,16 @@ def scan_files(root, files, result):
     total = len(files)
 
     folder_map = {}
+    filename_counts = {}
 
     for index, path in enumerate(files, start=1):
         if index == 1 or index == total or index % 100 == 0:
             show_analyze_progress(index, total, path.name)
 
         suffix = path.suffix.lower()
+
+        name = path.name.lower()
+        filename_counts[name] = filename_counts.get(name, 0) + 1
 
         folder_key = path.parent
 
@@ -179,8 +236,6 @@ def scan_files(root, files, result):
 
         elif suffix == ".json":
             folder.json_files += 1
-
-            name = path.name.lower()
 
             if name == "metadata.json":
                 folder.metadata_json += 1
@@ -228,15 +283,72 @@ def scan_files(root, files, result):
 
     result.media_without_json = (
         result.media_files - result.media_json
-
-        
     )
+
+    for folder in folder_map.values():
+        folder.folder_type = get_folder_type(folder)
+        folder.integrity = get_folder_integrity(folder)
+        folder.assessment, folder.confidence = assess_sidecar_coverage(
+            folder.coverage_ratio
+        )
 
     result.folders_found = sorted(
         folder_map.values(),
         key=lambda folder: folder.media_items,
         reverse=True,
     )
+
+    duplicates = []
+
+    for name, count in filename_counts.items():
+        if count > 1:
+            duplicates.append((name, count))
+
+    result.duplicate_media = sorted(
+        duplicates,
+        key=lambda item: item[1],
+        reverse=True,
+    )
+
+    result.duplicate_filenames = len(result.duplicate_media)
+
+
+def get_folder_type(folder):
+    if folder.is_album:
+        return "User Album"
+
+    if (
+        folder.media_items > 0
+        and folder.media_json > 0
+        and folder.metadata_json == 0
+    ):
+        return "Google Media Folder"
+
+    if folder.media_items == 0 and folder.json_files > 0:
+        return "Metadata Folder"
+
+    return "Unknown"
+
+
+def get_folder_integrity(folder):
+    if folder.media_items == 0:
+        return "Empty"
+
+    coverage = (
+        folder.media_json / folder.media_items
+        if folder.media_items > 0
+        else 0.0
+    )
+
+    folder.coverage_ratio = coverage
+
+    if coverage >= 0.95:
+        return "Clean"
+
+    if coverage >= 0.50:
+        return "Partial"
+
+    return "Broken"
 
 
 def get_album_integrity_status(album):
@@ -293,6 +405,16 @@ def print_summary(root, result):
     print_stat("Remember lists", result.remember_lists)
 
     print()
+    print("Metadata Intelligence")
+    print("---------------------")
+    print_stat("People tags", result.people_tags)
+    print_stat("Descriptions", result.descriptions)
+    print_stat("GPS locations", result.gps_locations)
+    print_stat("WhatsApp media", result.whatsapp_media)
+    print_stat("Camera media", result.camera_media)
+    print_stat("Edited media", result.edited_media)
+
+    print()
     print("Integrity")
     print("---------")
     print_stat("Media files", result.media_files)
@@ -303,6 +425,10 @@ def print_summary(root, result):
     )
     print_stat("Missing media", result.missing_media)
     print_stat("Unknown JSON", result.unknown_json)
+    print_stat(
+        "Duplicate filenames",
+        result.duplicate_filenames,
+    )
 
     if result.folders_found:
         print()
@@ -313,11 +439,18 @@ def print_summary(root, result):
             if folder.media_items == 0:
                 continue
 
-            label = folder.name
-            if folder.is_album:
-                label = f"{label} (Album)"
-
-            print_stat(label, folder.media_items)
+            print()
+            print(folder.name)
+            print(f"    Type         : {folder.folder_type}")
+            print(f"    Media        : {folder.media_items}")
+            print(f"    Photos       : {folder.photos}")
+            print(f"    Videos       : {folder.videos}")
+            print(f"    JSON files   : {folder.json_files}")
+            print(f"    Sidecars     : {folder.media_json}")
+            print(f"    Coverage     : {folder.coverage_ratio:.2f}")
+            print(f"    Integrity    : {folder.integrity}")
+            print(f"    Assessment   : {folder.assessment}")
+            print(f"    Confidence   : {folder.confidence}")
 
     if result.albums_found:
         print()
@@ -385,6 +518,28 @@ def print_summary(root, result):
         print_stat("Oldest media", oldest)
         print_stat("Newest media", newest)
 
+    if result.timeline:
+        print()
+        print("Timeline")
+        print("--------")
+
+        for year in sorted(result.timeline):
+            print_stat(year, result.timeline[year])
+
+        print()
+        print_stat(
+            "Largest year",
+            f"{result.largest_year} "
+            f"({result.largest_year_count:,} items)",
+        )
+
+    print()
+    print("Recommendations")
+    print("---------------")
+
+    for recommendation in result.recommendations:
+        print(recommendation)
+
     print()
     print("Migration Readiness")
     print("-------------------")
@@ -421,30 +576,36 @@ def run_analyze(root_path):
 
     scan_files(root, files, result)
 
+    if result.timeline:
+        result.largest_year, result.largest_year_count = max(
+            result.timeline.items(),
+            key=lambda item: item[1],
+        )
+
     basic_checks_passed = (
         result.missing_media == 0
         and result.unknown_json == 0
     )
 
-    clean = 0
-    partial = 0
-    broken = 0
+    result.album_clean = 0
+    result.album_partial = 0
+    result.album_broken = 0
 
     for album in result.albums_found:
         album_status = get_album_integrity_status(album)
 
         if album_status == "Clean":
-            clean += 1
+            result.album_clean += 1
         elif album_status == "Partial":
-            partial += 1
+            result.album_partial += 1
         elif album_status == "Broken":
-            broken += 1
+            result.album_broken += 1
 
     if not basic_checks_passed:
         migration_status = "Needs review"
-    elif broken > 0:
+    elif result.album_broken > 0:
         migration_status = "Needs review"
-    elif partial > 0:
+    elif result.album_partial > 0:
         migration_status = "Ready with limitations"
     else:
         migration_status = "Ready"
@@ -456,5 +617,7 @@ def run_analyze(root_path):
         MigrationTarget("Synology Photos", migration_status),
         MigrationTarget("Nextcloud Photos", migration_status),
     ]
+
+    result.recommendations = build_recommendations(result)
 
     print_summary(root, result)

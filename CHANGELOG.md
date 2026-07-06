@@ -23,6 +23,7 @@
 - Added confidence levels to folder sidecar coverage assessments.
 - Added Metadata Intelligence v1 to Analyze Mode, including people tag, description, GPS, WhatsApp, camera, and edited media counters.
 - Added Timeline Intelligence v1 to Analyze Mode, showing media counts by year.
+- Added largest-year insight to Timeline Intelligence.
 
 ### Changed
 - Refactored Analyze Mode scanning into helper functions.

@@ -11,7 +11,7 @@ class Album:
     photos: int = 0
     videos: int = 0
 
-    # Integrity (Phase 1)
+    # Integrity
     sidecar_json: int = 0
     media_files: int = 0
     coverage_ratio: float = 0.0
@@ -32,6 +32,7 @@ class Folder:
     metadata_json: int = 0
     remember_lists: int = 0
     unknown_json: int = 0
+
     coverage_ratio: float = 0.0
     integrity: str = ""
     folder_type: str = ""
@@ -66,6 +67,7 @@ class AnalysisResult:
     gif: int = 0
     mp4: int = 0
     mov: int = 0
+
     media_json: int = 0
     albums: int = 0
     remember_lists: int = 0
@@ -73,27 +75,37 @@ class AnalysisResult:
     media_files: int = 0
     media_without_json: int = 0
     missing_media: int = 0
-    album_clean: int = 0
-    album_partial: int = 0
-    album_broken: int = 0
+
+    # Metadata intelligence
     people_tags: int = 0
     descriptions: int = 0
     gps_locations: int = 0
     whatsapp_media: int = 0
     camera_media: int = 0
     edited_media: int = 0
+
+    # Album intelligence
+    album_clean: int = 0
+    album_partial: int = 0
+    album_broken: int = 0
+
+    # Duplicate intelligence
     duplicate_filenames: int = 0
-    duplicate_media: list = None
+
+    # Timeline intelligence
+    largest_year: int = 0
+    largest_year_count: int = 0
+
     unknown_files: list = None
     album_names: list = None
     albums_found: list = None
     folders_found: list = None
     migration_targets: list = None
     remember_relationships: list = None
+    duplicate_media: list = None
+    timeline: dict = None
     recommendations: list = None
     library: LibraryInfo = None
-    timeline: dict = None
-    camera_models: dict = None
 
     def __post_init__(self):
         if self.unknown_files is None:
@@ -114,14 +126,14 @@ class AnalysisResult:
         if self.remember_relationships is None:
             self.remember_relationships = []
 
-        if self.library is None:
-            self.library = LibraryInfo()
-
-        if self.recommendations is None:
-            self.recommendations = []
-
         if self.duplicate_media is None:
             self.duplicate_media = []
 
         if self.timeline is None:
             self.timeline = {}
+
+        if self.recommendations is None:
+            self.recommendations = []
+
+        if self.library is None:
+            self.library = LibraryInfo()
